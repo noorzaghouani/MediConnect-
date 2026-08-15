@@ -46,7 +46,7 @@ class CreateDemoUsersCommand extends Command
             $admin->setPassword($hashedPassword);
 
             $this->entityManager->persist($admin);
-            $output->writeln("✅ Admin créé: $adminEmail / ***");
+            $output->writeln("[OK] Admin cree: $adminEmail / ***");
         } else {
             $output->writeln("ℹ️  Admin existe déjà.");
         }
@@ -77,7 +77,7 @@ class CreateDemoUsersCommand extends Command
             $medecin->setPassword($hashedPassword);
 
             $this->entityManager->persist($medecin);
-            $output->writeln("✅ Médecin créé: $medecinEmail / ***");
+            $output->writeln("[OK] Medecin cree: $medecinEmail / ***");
         } else {
             $output->writeln("ℹ️  Médecin existe déjà.");
         }
