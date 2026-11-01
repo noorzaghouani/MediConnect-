@@ -134,7 +134,7 @@ pipeline {
                     docker run --rm \
                       -v /var/run/docker.sock:/var/run/docker.sock \
                       -v trivy-cache:/root/.cache/ \
-                      $TRIVY_IMG image --scanners vuln --severity HIGH,CRITICAL --exit-code 1 --ignore-unfixed --no-progress ${IMAGE_TAG}
+                      $TRIVY_IMG image --timeout 15m --scanners vuln --severity HIGH,CRITICAL --exit-code 1 --ignore-unfixed --no-progress ${IMAGE_TAG}
                 '''
             }
         }
@@ -174,7 +174,7 @@ pipeline {
                       -v /var/run/docker.sock:/var/run/docker.sock \
                       -v trivy-cache:/root/.cache/ \
                       --volumes-from jenkins \
-                      $TRIVY_IMG image \
+                      $TRIVY_IMG image --timeout 15m \
                       --format spdx-json \
                       --output $WORKSPACE/sbom/sbom-${GIT_COMMIT}.json \
                       ${IMAGE_TAG}
