@@ -123,8 +123,8 @@ class MedecinController extends AbstractController
         // Handle password change
         if (!empty($currentPassword) && !empty($newPassword)) {
             if ($passwordHasher->isPasswordValid($medecin, $currentPassword)) {
-                if (strlen($newPassword) < 10) {
-                    $this->addFlash('error', 'Le nouveau mot de passe doit contenir au moins 10 caractères.');
+                if (strlen($newPassword) < 12 || !preg_match('/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^a-zA-Z\d]).{12,}$/', $newPassword)) {
+                    $this->addFlash('error', 'Le nouveau mot de passe doit contenir au moins 12 caractères, incluant au moins une majuscule, une minuscule, un chiffre et un caractère spécial.');
                     return $this->redirectToRoute('app_medecin_dashboard');
                 }
                 if ($newPassword === $confirmPassword) {

@@ -248,8 +248,8 @@ class AdminController extends AbstractController
                 $this->addFlash('error', 'Mot de passe actuel incorrect.');
                 return $this->redirectToRoute('app_admin_dashboard');
             }
-            if (strlen($newPassword) < 10) {
-                $this->addFlash('error', 'Le nouveau mot de passe doit contenir au moins 10 caractères.');
+            if (strlen($newPassword) < 12 || !preg_match('/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^a-zA-Z\d]).{12,}$/', $newPassword)) {
+                $this->addFlash('error', 'Le nouveau mot de passe doit contenir au moins 12 caractères, incluant au moins une majuscule, une minuscule, un chiffre et un caractère spécial.');
                 return $this->redirectToRoute('app_admin_dashboard');
             }
             if ($newPassword !== $confirmPassword) {

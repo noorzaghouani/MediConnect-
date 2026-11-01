@@ -28,26 +28,26 @@ class InitAdminCommand extends Command
     {
         $io = new SymfonyStyle($input, $output);
 
-        $email         = $_ENV['ADMIN_EMAIL']    ?? $_SERVER['ADMIN_EMAIL']    ?? 'admin@mediconnect.com';
-        $plainPassword = $_ENV['ADMIN_PASSWORD'] ?? $_SERVER['ADMIN_PASSWORD'] ?? 'Admin123456!';
-
         $existingAdmin = $this->entityManager->getRepository(Administrateur::class)->findOneBy([]);
 
         if ($existingAdmin) {
-            // L'admin existe déjà : resynchroniser son mot de passe avec ADMIN_PASSWORD
-            $hashedPassword = $this->passwordHasher->hashPassword($existingAdmin, $plainPassword);
-            $existingAdmin->setPassword($hashedPassword);
-            $this->entityManager->flush();
-
-            $io->success(sprintf(
-                'Mot de passe admin resynchronisé depuis ADMIN_PASSWORD pour : %s',
+            $io->info(sprintf(
+                'Un compte administrateur existe déjà : %s (le mot de passe existant est conservé).',
                 $existingAdmin->getEmail()
             ));
 
             return Command::SUCCESS;
         }
 
-        // Aucun admin : on le crée
+        $email         = $_ENV['ADMIN_EMAIL']    ?? $_SERVER['ADMIN_EMAIL']    ?? 'admin@mediconnect.com';
+        $plainPassword = $_ENV['ADMIN_PASSWORD'] ?? $_SERVER['ADMIN_PASSWORD'] ?? null;
+
+        if (empty($plainPassword)) {
+            $io->warning('Aucun administrateur trouvé et la variable ADMIN_PASSWORD n\'est pas définie. Veuillez créer l\'administrateur via : php bin/console app:create-admin');
+            return Command::SUCCESS;
+        }
+
+        // Aucun admin : on le crée avec les identifiants fournis
         $admin = new Administrateur();
         $admin->setEmail($email);
         $admin->setNom('Admin');
@@ -63,7 +63,7 @@ class InitAdminCommand extends Command
         $this->entityManager->persist($admin);
         $this->entityManager->flush();
 
-        $io->success(sprintf('Compte administrateur initialisé : %s', $email));
+        $io->success(sprintf('Compte administrateur initialisé avec succès : %s', $email));
 
         return Command::SUCCESS;
     }

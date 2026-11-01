@@ -148,12 +148,12 @@ class RegisterForm {
             this.showError(input, 'Le mot de passe est obligatoire');
             return false;
         }
-        if (value.length < 10) {
-            this.showError(input, 'Le mot de passe doit contenir au moins 10 caractères');
+        if (value.length < 12) {
+            this.showError(input, 'Le mot de passe doit contenir au moins 12 caractères');
             return false;
         }
-        if (!/(?=.*[a-z])(?=.*[A-Z])(?=.*\d)/.test(value)) {
-            this.showError(input, 'Doit contenir majuscule, minuscule et chiffre');
+        if (!/(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^a-zA-Z\d])/.test(value)) {
+            this.showError(input, 'Doit contenir majuscule, minuscule, chiffre et caractère spécial');
             return false;
         }
         this.showSuccess(input);
