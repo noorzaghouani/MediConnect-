@@ -1,0 +1,16 @@
+{% if ordonnance.lignes is empty %}
+    <p class="ordonnance-texte">{{ ordonnance.ancienTexte }}</p>
+{% else %}
+    <ol class="ordonnance-lignes">
+        {% for ligne in ordonnance.lignes %}
+            <li>
+                <strong>{{ ligne.medicament }}</strong>
+                <ul>
+                    <li>Posologie : {{ ligne.posologie }}</li>
+                    <li>Fréquence : {{ ligne.frequence }}</li>
+                    <li>Durée : {{ ligne.dureeJours }} jour{{ ligne.dureeJours > 1 ? 's' }}</li>
+                </ul>
+            </li>
+        {% endfor %}
+    </ol>
+{% endif %}

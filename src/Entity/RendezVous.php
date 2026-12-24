@@ -1,147 +1,81 @@
 <?php
-// src/Entity/RendezVous.php
 
 namespace App\Entity;
 
+use App\Enum\StatutRendezVous;
+use App\Exception\RegleMetierException;
+use App\Repository\RendezVousRepository;
 use Doctrine\ORM\Mapping as ORM;
-use Doctrine\Common\Collections\ArrayCollection;
-use Doctrine\Common\Collections\Collection;
 
-#[ORM\Entity(repositoryClass: 'App\Repository\RendezVousRepository')]
+#[ORM\Entity(repositoryClass: RendezVousRepository::class)]
 #[ORM\Table(name: 'rendez_vous')]
 #[ORM\HasLifecycleCallbacks]
+#[ORM\Index(name: 'idx_rendez_vous_medecin_date', columns: ['medecin_id', 'date_heure'])]
 class RendezVous
 {
-    const STATUT_ATTENTE = 'en_attente';
-    const STATUT_CONFIRME = 'confirme';
-    const STATUT_ANNULE = 'annule';
-    const STATUT_TERMINE = 'termine';
+    use Identifiant;
 
-    #[ORM\Id]
-    #[ORM\GeneratedValue]
-    #[ORM\Column(type: 'integer')]
-    private ?int $id = null;
+    public const string RAPPEL = '+24 hours';
 
-    #[ORM\ManyToOne(targetEntity: 'App\Entity\Patient', inversedBy: 'rendezVous')]
+    #[ORM\ManyToOne(targetEntity: Patient::class)]
     #[ORM\JoinColumn(nullable: false)]
-    private ?Patient $patient = null;
+    private Patient $patient;
 
-    #[ORM\ManyToOne(targetEntity: 'App\Entity\Medecin', inversedBy: 'rendezVous')]
-    #[ORM\JoinColumn(nullable: false, onDelete: "CASCADE")]
-    private ?Medecin $medecin = null;
+    #[ORM\ManyToOne(targetEntity: Medecin::class)]
+    #[ORM\JoinColumn(nullable: false)]
+    private Medecin $medecin;
 
-    #[ORM\Column(type: 'datetime')]
-    private ?\DateTimeInterface $dateHeure = null;
+    #[ORM\OneToOne(inversedBy: 'rendezVous', targetEntity: Disponibilite::class)]
+    private ?Disponibilite $disponibilite = null;
 
-    #[ORM\Column(type: 'string', length: 20)]
-    private string $statut = self::STATUT_ATTENTE;
+    #[ORM\Column]
+    private \DateTimeImmutable $dateHeure;
 
-    #[ORM\Column(type: 'text', nullable: true)]
-    private ?string $motif = null;
+    #[ORM\Column]
+    private int $duree;
 
-    #[ORM\Column(type: 'text', nullable: true)]
-    private ?string $notes = null;
+    #[ORM\Column(length: 20, enumType: StatutRendezVous::class)]
+    private StatutRendezVous $statut = StatutRendezVous::EnAttente;
 
-    #[ORM\Column(type: 'integer', options: ['default' => 30])]
-    private int $duree = 30; // Durée en minutes
+    #[ORM\Column(options: ['default' => false])]
+    private bool $rappelEnvoye = false;
 
-    #[ORM\OneToOne(targetEntity: 'App\Entity\Consultation', inversedBy: 'rendezVous')]
-    #[ORM\JoinColumn(nullable: true)]
+    #[ORM\OneToOne(targetEntity: Consultation::class)]
     private ?Consultation $consultation = null;
 
+    #[ORM\Column]
+    private \DateTimeImmutable $createdAt;
 
-
-    #[ORM\Column(type: 'datetime_immutable')]
-    private ?\DateTimeImmutable $createdAt = null;
-
-    #[ORM\Column(type: 'datetime_immutable', nullable: true)]
+    #[ORM\Column(nullable: true)]
     private ?\DateTimeImmutable $updatedAt = null;
 
-    public function __construct()
+    public function __construct(Patient $patient, Disponibilite $creneau)
     {
-        $this->statut = self::STATUT_ATTENTE;
+        $this->patient = $patient;
+        $this->medecin = $creneau->getMedecin();
         $this->createdAt = new \DateTimeImmutable();
-        $this->duree = 30;
+        $this->placer($creneau);
     }
 
     #[ORM\PreUpdate]
-    public function updateTimestamps(): void
+    public function daterLaModification(): void
     {
         $this->updatedAt = new \DateTimeImmutable();
     }
 
-    public function getId(): ?int
-    {
-        return $this->id;
-    }
-
-    public function getPatient(): ?Patient
+    public function getPatient(): Patient
     {
         return $this->patient;
     }
 
-    public function setPatient(?Patient $patient): self
-    {
-        $this->patient = $patient;
-        return $this;
-    }
-
-    public function getMedecin(): ?Medecin
+    public function getMedecin(): Medecin
     {
         return $this->medecin;
     }
 
-    public function setMedecin(?Medecin $medecin): self
-    {
-        $this->medecin = $medecin;
-        return $this;
-    }
-
-    public function getDateHeure(): ?\DateTimeInterface
+    public function getDateHeure(): \DateTimeImmutable
     {
         return $this->dateHeure;
-    }
-
-    public function setDateHeure(\DateTimeInterface $dateHeure): self
-    {
-        $this->dateHeure = $dateHeure;
-        return $this;
-    }
-
-    public function getStatut(): string
-    {
-        return $this->statut;
-    }
-
-    public function setStatut(string $statut): self
-    {
-        if (!in_array($statut, [self::STATUT_ATTENTE, self::STATUT_CONFIRME, self::STATUT_ANNULE, self::STATUT_TERMINE])) {
-            throw new \InvalidArgumentException("Statut invalide: $statut");
-        }
-        $this->statut = $statut;
-        return $this;
-    }
-
-    public function getMotif(): ?string
-    {
-        return $this->motif;
-    }
-
-    public function setMotif(?string $motif): self
-    {
-        $this->motif = $motif;
-        return $this;
-    }
-
-    public function getNotes(): ?string
-    {
-        return $this->notes;
-    }
-
-    public function setNotes(?string $notes): self
-    {
-        $this->notes = $notes;
-        return $this;
     }
 
     public function getDuree(): int
@@ -149,105 +83,14 @@ class RendezVous
         return $this->duree;
     }
 
-    public function setDuree(int $duree): self
+    public function getDateFin(): \DateTimeImmutable
     {
-        $this->duree = $duree;
-        return $this;
+        return $this->dateHeure->modify(\sprintf('+%d minutes', $this->duree));
     }
 
-
-
-    public function getCreatedAt(): ?\DateTimeImmutable
+    public function getStatut(): StatutRendezVous
     {
-        return $this->createdAt;
-    }
-
-    public function setCreatedAt(\DateTimeImmutable $createdAt): self
-    {
-        $this->createdAt = $createdAt;
-        return $this;
-    }
-
-    public function getUpdatedAt(): ?\DateTimeImmutable
-    {
-        return $this->updatedAt;
-    }
-
-    public function setUpdatedAt(?\DateTimeImmutable $updatedAt): self
-    {
-        $this->updatedAt = $updatedAt;
-        return $this;
-    }
-
-    // Méthodes utilitaires
-    public function confirmer(): self
-    {
-        return $this->setStatut(self::STATUT_CONFIRME);
-    }
-
-    public function annuler(): self
-    {
-        return $this->setStatut(self::STATUT_ANNULE);
-    }
-
-    public function terminer(): self
-    {
-        return $this->setStatut(self::STATUT_TERMINE);
-    }
-
-    public function estConfirme(): bool
-    {
-        return $this->statut === self::STATUT_CONFIRME;
-    }
-
-    public function estAnnule(): bool
-    {
-        return $this->statut === self::STATUT_ANNULE;
-    }
-
-    public function estTermine(): bool
-    {
-        return $this->statut === self::STATUT_TERMINE;
-    }
-
-    public function estEnAttente(): bool
-    {
-        return $this->statut === self::STATUT_ATTENTE;
-    }
-
-    public function estPasse(): bool
-    {
-        return $this->dateHeure !== null && $this->dateHeure < new \DateTime();
-    }
-
-    public function estAVenir(): bool
-    {
-        return $this->dateHeure !== null && $this->dateHeure > new \DateTime();
-    }
-
-    public function getDateFin(): ?\DateTimeInterface
-    {
-        if ($this->dateHeure === null) {
-            return null;
-        }
-
-        return \DateTimeImmutable::createFromInterface($this->dateHeure)->modify("+{$this->duree} minutes");
-    }
-
-    // Méthode pour obtenir la date formatée
-    public function getDateFormatee(): string
-    {
-        return $this->dateHeure ? $this->dateHeure->format('d/m/Y') : '';
-    }
-
-    public function getHeureFormatee(): string
-    {
-        return $this->dateHeure ? $this->dateHeure->format('H:i') : '';
-    }
-
-    public function getDateHeureFormatee(): string
-    {
-        return $this->dateHeure ? $this->dateHeure->format('d/m/Y à H:i') : '';
+        return $this->statut;
     }
 
     public function getConsultation(): ?Consultation
@@ -255,25 +98,89 @@ class RendezVous
         return $this->consultation;
     }
 
-    public function setConsultation(?Consultation $consultation): self
+    public function estPasse(): bool
     {
-        $this->consultation = $consultation;
-        return $this;
-    }
-    // Méthode pour vérifier si le RDV est aujourd'hui
-    public function estAujourdhui(): bool
-    {
-        return $this->dateHeure !== null && $this->dateHeure->format('Y-m-d') === (new \DateTime())->format('Y-m-d');
+        return $this->dateHeure <= new \DateTimeImmutable();
     }
 
-    public function __toString(): string
+    public function estActif(): bool
     {
-        $dateStr = $this->dateHeure ? $this->dateHeure->format('d/m/Y H:i') : 'Date non définie';
-        return sprintf(
-            'RDV %s - %s avec Dr. %s',
-            $dateStr,
-            $this->patient?->getNomComplet() ?? 'Patient',
-            $this->medecin?->getNomComplet() ?? 'Médecin'
-        );
+        return !$this->estPasse()
+            && \in_array($this->statut, [StatutRendezVous::EnAttente, StatutRendezVous::Confirme], true);
+    }
+
+    public function peutEtreConfirme(): bool
+    {
+        return $this->statut->peutDevenir(StatutRendezVous::Confirme)
+            && null !== $this->disponibilite
+            && !$this->estPasse();
+    }
+
+    public function peutEtreAnnule(): bool
+    {
+        return $this->statut->peutDevenir(StatutRendezVous::Annule)
+            && !($this->estPasse() && StatutRendezVous::Confirme === $this->statut);
+    }
+
+    public function peutEtreConsulte(): bool
+    {
+        return $this->statut->peutDevenir(StatutRendezVous::Termine);
+    }
+
+    public function confirmer(): void
+    {
+        $this->changerStatut(StatutRendezVous::Confirme, $this->peutEtreConfirme());
+        $this->rappelEnvoye = $this->dateHeure <= new \DateTimeImmutable(self::RAPPEL);
+    }
+
+    public function annuler(): void
+    {
+        $this->changerStatut(StatutRendezVous::Annule, $this->peutEtreAnnule());
+        $this->occuper(null);
+    }
+
+    public function deplacer(Disponibilite $creneau): void
+    {
+        if (!$this->estActif() || $creneau->getMedecin() !== $this->medecin) {
+            throw new RegleMetierException('Action impossible : ce rendez-vous ne peut pas être déplacé.');
+        }
+        $this->statut = StatutRendezVous::EnAttente;
+        $this->placer($creneau);
+    }
+
+    public function noterLeRappel(): void
+    {
+        $this->rappelEnvoye = true;
+    }
+
+    public function terminer(Consultation $consultation): void
+    {
+        $this->changerStatut(StatutRendezVous::Termine, $this->peutEtreConsulte());
+        $this->consultation = $consultation;
+    }
+
+    private function changerStatut(StatutRendezVous $suivant, bool $autorise): void
+    {
+        if (!$autorise) {
+            throw new RegleMetierException($this->statut->peutDevenir($suivant)
+                ? "Action impossible : l'heure de ce rendez-vous est passée ou déjà occupée."
+                : \sprintf('Action impossible : ce rendez-vous a le statut « %s ».', $this->statut->libelle()));
+        }
+
+        $this->statut = $suivant;
+    }
+
+    private function placer(Disponibilite $creneau): void
+    {
+        $this->dateHeure = $creneau->getDateDebut();
+        $this->duree = $creneau->getDuree();
+        $this->occuper($creneau);
+    }
+
+    private function occuper(?Disponibilite $creneau): void
+    {
+        $this->disponibilite?->definirRendezVous(null);
+        $this->disponibilite = $creneau;
+        $creneau?->definirRendezVous($this);
     }
 }

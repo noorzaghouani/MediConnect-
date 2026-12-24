@@ -1,0 +1,214 @@
+.ordonnance,
+.ordonnances {
+    display: grid;
+    align-items: start;
+    gap: 18px;
+}
+
+.ordonnances {
+    grid-template-columns: repeat(auto-fit, minmax(min(430px, 100%), 1fr));
+}
+
+.ordonnances .appointment-card {
+    margin: 0;
+}
+
+.ordonnance-actions {
+    display: grid;
+    gap: 10px;
+}
+
+.ordonnance-actions .btn {
+    width: 100%;
+}
+
+.ordonnance-lignes {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: medicament;
+}
+
+.ordonnance-lignes > li {
+    display: grid;
+    grid-template-columns: 32px 1fr;
+    column-gap: 14px;
+    margin-bottom: 8px;
+    padding: 10px 16px;
+    border-radius: 14px;
+    background: var(--teal-50);
+    counter-increment: medicament;
+    break-inside: avoid;
+}
+
+.ordonnance-lignes > li::before {
+    content: counter(medicament);
+    display: grid;
+    grid-row: span 2;
+    place-items: center;
+    align-self: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    font-weight: 700;
+    color: white;
+    background: var(--primary-teal);
+}
+
+.ordonnance-lignes ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 26px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 13px;
+    color: var(--gray-600);
+}
+
+.ordonnance-texte {
+    margin: 10px 0;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+:is(.feuille, .appointment-card) .ordonnance-texte {
+    margin: 0 0 8px;
+    padding: 12px 16px;
+    border-radius: 14px;
+    background: var(--teal-50);
+}
+
+.medication-item {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 36px;
+    gap: 0 14px;
+    margin: 0 0 8px;
+    padding: 4px 16px 0;
+    border: 1px solid var(--trait);
+    border-radius: 16px;
+}
+
+.medication-item legend {
+    float: none;
+    width: auto;
+    margin: 0;
+    padding: 0 6px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--primary-teal-dark);
+}
+
+.medication-item .form-row {
+    margin-bottom: -4px;
+}
+
+.medication-item .btn-icone {
+    margin-top: 23px;
+}
+
+.feuille {
+    position: relative;
+    padding: 24px 32px;
+    overflow: hidden;
+    border-radius: 22px;
+    color: var(--navy);
+    background: white;
+    box-shadow: var(--ombre);
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+}
+
+.feuille::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 210px;
+    height: 92px;
+    background: var(--degrade);
+    clip-path: polygon(38% 0, 100% 0, 100% 100%);
+}
+
+.feuille-entete h2 {
+    margin-bottom: 4px;
+    font-size: 20px;
+}
+
+.feuille-entete p {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 40px;
+    margin: 0;
+    font-size: 13px;
+    color: var(--gray-500);
+}
+
+.feuille h3 {
+    font-size: 11.5px;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    color: var(--gray-500);
+}
+
+.feuille-entete i,
+.feuille h3 i {
+    color: var(--primary-teal);
+}
+
+.feuille-parties {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 25px;
+    padding: 16px 0;
+}
+
+.feuille-parties > div {
+    padding-left: 14px;
+    border-left: 3px solid var(--teal-200);
+}
+
+.feuille-parties p {
+    margin: 0;
+    font-size: 13px;
+    color: var(--gray-500);
+}
+
+.feuille-signature {
+    width: 220px;
+    margin: 34px 0 0 auto;
+    padding-top: 8px;
+    border-top: 1px solid var(--gray-400);
+    text-align: center;
+    font-size: 12.5px;
+    color: var(--gray-500);
+}
+
+@media (min-width: 769px) {
+    .ordonnance {
+        grid-template-columns: minmax(0, 1fr) 176px;
+    }
+}
+
+@media screen {
+    .a-imprimer {
+        display: none;
+    }
+}
+
+@media screen and (max-width: 768px) {
+    .feuille::before {
+        width: 84px;
+        height: 38px;
+    }
+}
+
+@media print {
+    body:has(> .a-imprimer) > :not(.a-imprimer) {
+        display: none;
+    }
+
+    .feuille {
+        box-shadow: none;
+    }
+}

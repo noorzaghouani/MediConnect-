@@ -1,0 +1,227 @@
+.barre {
+    padding-bottom: 10px;
+}
+
+.carte {
+    grid-template-columns: 1.95fr 1fr;
+    max-width: 1140px;
+    min-height: min(560px, 100vh - 125px);
+    margin-bottom: 16px;
+}
+
+.carte-formulaire {
+    display: flex;
+    flex-direction: column;
+    padding: 20px 6px 16px 44px;
+}
+
+.carte h1 {
+    margin-bottom: 4px;
+    font-size: 27px;
+}
+
+.carte-intro {
+    margin-bottom: 10px;
+    font-size: 13.5px;
+}
+
+.carte-image img {
+    top: 50%;
+    max-height: 560px;
+    object-position: 66% 50%;
+    clip-path: none;
+    transform: translateY(-50%);
+    mask-image: linear-gradient(transparent, black 30px calc(100% - 30px), transparent);
+}
+
+.carte-lien {
+    margin-top: 10px;
+    font-size: 13px;
+}
+
+.inscription {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    align-content: space-between;
+    flex: 1;
+    gap: clamp(4px, (100vh - 600px) / 8, 10px) 14px;
+}
+
+.inscription > * {
+    grid-column: 1 / -1;
+}
+
+.inscription .tiers {
+    grid-column: span 2;
+}
+
+.inscription .moitie {
+    grid-column: span 3;
+}
+
+.inscription .deux-tiers {
+    grid-column: span 4;
+}
+
+.champs-medecin {
+    display: contents;
+}
+
+.carte :is(.form-label, .col-form-label) {
+    margin-bottom: 4px;
+    font-size: 12.5px;
+}
+
+.carte :is(.form-control, .form-select, .role-label) {
+    padding-block: 7px;
+    padding-left: 14px;
+    border-radius: 12px;
+    font-size: 13.5px;
+}
+
+.carte .toggle-password {
+    width: 42px;
+    height: 36px;
+}
+
+.inscription :is(.form-text, .invalid-feedback) {
+    margin-top: 2px;
+    font-size: 11.5px;
+}
+
+.inscription .form-check-inline {
+    margin: 6px 12px 0 0;
+    font-size: 13.5px;
+}
+
+.role-group {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+}
+
+.carte .role-label {
+    --fond: white;
+    --fond-actif: var(--teal-50);
+
+    margin: 0;
+    padding-inline: 4px;
+    border: 1px solid var(--gray-300);
+    font-weight: 600;
+    color: var(--gray-600);
+}
+
+.btn-check:checked + .role-label,
+.role-label:hover {
+    border-color: var(--primary-teal);
+    color: var(--primary-teal-dark);
+    background: var(--teal-50);
+}
+
+.btn-check:focus + .role-label,
+.inscription .form-check-input:focus {
+    border-color: var(--primary-teal);
+    box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.25);
+}
+
+.inscription .btn-primary {
+    margin: 0;
+    padding-block: 9px;
+    font-size: 14.5px;
+}
+
+@media (max-height: 660px) {
+    .carte-formulaire {
+        padding-block: 12px 10px;
+    }
+
+    .carte-lien {
+        margin-top: 6px;
+    }
+}
+
+@media (max-width: 860px) {
+    .carte {
+        grid-template-columns: 2.4fr 1fr;
+        min-height: min(700px, 100vh - 125px);
+    }
+
+    .carte-formulaire {
+        padding: 20px 0 16px 24px;
+    }
+
+    .carte-image {
+        order: 0;
+        height: auto;
+        clip-path: polygon(17% 0, 100% 0, 100% 100%, 0 100%);
+    }
+
+    .carte-image img {
+        object-position: 62% 50%;
+    }
+
+    .inscription :is(.tiers, fieldset) {
+        grid-column: span 3;
+    }
+
+    .inscription .deux-tiers:not(fieldset),
+    .champs-medecin > .moitie {
+        grid-column: 1 / -1;
+    }
+
+    .role-group {
+        gap: 8px;
+    }
+}
+
+@media (max-width: 640px) {
+    .vitrine > .carte {
+        grid-template-columns: 1fr;
+        width: calc(100% - 24px);
+        min-height: 0;
+        margin-bottom: 12px;
+    }
+
+    .carte-formulaire {
+        padding: 6px 16px 14px;
+    }
+
+    .carte h1 {
+        font-size: 23px;
+    }
+
+    .carte-image {
+        order: -1;
+        height: 104px;
+        clip-path: polygon(0 0, 100% 0, 100% 82%, 0 100%);
+    }
+
+    .carte-image img {
+        top: 0;
+        right: 0;
+        width: 72%;
+        object-position: 50% 17%;
+        transform: none;
+        mask-image: linear-gradient(90deg, transparent, black 35%);
+    }
+
+    .inscription {
+        gap: 8px 12px;
+    }
+
+    .inscription .form-check-inline {
+        margin-right: 6px;
+    }
+
+    .inscription .form-control {
+        padding-left: 10px;
+    }
+
+    .inscription .password-input .form-control {
+        padding-right: 36px;
+    }
+
+    .inscription ::placeholder {
+        font-size: 12px;
+    }
+}

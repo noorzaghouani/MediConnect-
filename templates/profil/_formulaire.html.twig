@@ -1,0 +1,29 @@
+{{ form_start(formulaire) }}
+    {{ form_errors(formulaire) }}
+
+    <h3 class="bandeau"><i class="fas fa-user" aria-hidden="true"></i> Informations Personnelles</h3>
+    <div class="form-row">
+        {{ form_row(formulaire.nom) }}
+        {{ form_row(formulaire.prenom) }}
+        {{ form_row(formulaire.telephone) }}
+        {% if formulaire.email is defined %}{{ form_row(formulaire.email) }}{% endif %}
+        {% if formulaire.specialite is defined %}{{ form_row(formulaire.specialite) }}{% endif %}
+    </div>
+
+    <h3 class="bandeau"><i class="fas fa-key" aria-hidden="true"></i> Changer Mot de Passe</h3>
+    <div class="form-row">
+        {{ form_row(formulaire.motDePasseActuel) }}
+        {{ form_row(formulaire.nouveauMotDePasse.first) }}
+        {{ form_row(formulaire.nouveauMotDePasse.second) }}
+    </div>
+    {{ form_errors(formulaire.nouveauMotDePasse) }}
+
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary"><i class="fas fa-save" aria-hidden="true"></i> Enregistrer Tout</button>
+        {% if urlRetour is defined %}
+            <a href="{{ urlRetour }}" class="btn btn-secondary">Annuler</a>
+        {% else %}
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+        {% endif %}
+    </div>
+{{ form_end(formulaire) }}

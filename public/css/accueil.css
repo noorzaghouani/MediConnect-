@@ -1,0 +1,117 @@
+.barre nav {
+    display: flex;
+    gap: 12px;
+}
+
+.bouton-rond {
+    display: inline-block;
+    padding: 10px 26px;
+    border: 2px solid var(--navy);
+    border-radius: 50px;
+    font-weight: 600;
+    text-align: center;
+    text-decoration: none;
+    color: var(--navy);
+    background: white;
+    transition: background-color 0.2s;
+}
+
+.bouton-rond:hover {
+    color: var(--navy);
+    background: var(--teal-100);
+}
+
+.bouton-rond.plein {
+    color: white;
+    background: var(--navy);
+}
+
+.bouton-rond.plein:hover {
+    background: var(--navy-dark);
+}
+
+.hero {
+    display: grid;
+    align-items: center;
+    padding: 16px 0 32px;
+}
+
+.hero::after {
+    content: '';
+    position: absolute;
+    inset: 0 0 0 50%;
+    background: url('../images/aplan.jpg') center / cover;
+    clip-path: polygon(18% 0, 100% 0, 100% 100%, 0 100%);
+}
+
+.hero-texte {
+    max-width: 560px;
+}
+
+.hero h1 {
+    margin: 0 0 22px;
+    font-size: clamp(40px, 5.2vw, 66px);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.025em;
+}
+
+.hero h1 span {
+    display: block;
+    color: var(--teal-200);
+}
+
+.hero p {
+    max-width: 40ch;
+    margin: 0 0 36px;
+    font-size: 20px;
+    line-height: 1.6;
+    text-wrap: balance;
+}
+
+.hero .bouton-rond {
+    padding: 17px 40px;
+    border-color: white;
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.pied {
+    padding: 20px 0;
+    font-size: 15px;
+}
+
+@media (max-width: 860px) {
+    .hero {
+        justify-items: center;
+        padding-bottom: 0;
+        text-align: center;
+    }
+
+    .hero p {
+        margin-inline: auto;
+    }
+
+    .hero::after {
+        position: static;
+        justify-self: stretch;
+        height: 270px;
+        margin: 36px calc(50% - 50vw) 0;
+        clip-path: polygon(0 18%, 100% 0, 100% 100%, 0 100%);
+    }
+
+    .pied {
+        text-align: center;
+    }
+}
+
+@media (max-width: 560px) {
+    .barre .bouton-rond {
+        padding: 8px 18px;
+        font-size: 15px;
+    }
+
+    .barre .plein {
+        display: none;
+    }
+}

@@ -1,0 +1,22 @@
+{% extends 'base.html.twig' %}
+
+{% set messages = {
+    403: ['Accès refusé', "Votre compte n'a pas accès à cette page."],
+    404: ['Page introuvable', "Cette page n'existe pas ou n'existe plus."],
+} %}
+{% set textes = messages[status_code] ?? ['Une erreur est survenue', "L'erreur a été enregistrée. Réessayez dans quelques instants."] %}
+
+{% block title %}{{ textes[0] }} - MediConnect{% endblock %}
+
+{% block stylesheets %}<link rel="stylesheet" href="{{ asset('css/compte.css') }}">{% endblock %}
+
+{% block body %}
+    <main class="annonce">
+        <div class="annonce-carte">
+            <p class="annonce-symbole">{{ status_code }}</p>
+            <h1>{{ textes[0] }}</h1>
+            <p>{{ textes[1] }}</p>
+            <a href="/" class="btn btn-primary">Retour à l'accueil</a>
+        </div>
+    </main>
+{% endblock %}

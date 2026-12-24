@@ -1,0 +1,30 @@
+.annonce {
+    display: grid;
+    place-items: center;
+    min-height: 100vh;
+    padding: 20px;
+}
+
+.annonce-carte {
+    max-width: 520px;
+    padding: 40px;
+    border-radius: 16px;
+    text-align: center;
+    background: white;
+    box-shadow: var(--shadow-md);
+}
+
+.annonce-symbole {
+    font-size: 60px;
+    font-weight: 700;
+    color: var(--primary-teal);
+}
+
+.annonce-carte h1 {
+    font-size: 28px;
+}
+
+.annonce-carte p:not(.annonce-symbole) {
+    margin-bottom: 20px;
+    color: var(--gray-500);
+}

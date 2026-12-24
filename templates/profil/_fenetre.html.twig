@@ -1,0 +1,9 @@
+<button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#profil">
+    <i class="fas fa-user-edit" aria-hidden="true"></i> Éditer Profil
+</button>
+
+{% embed 'components/_fenetre.html.twig' with {id: 'profil', titre: 'Éditer Profil & Sécurité', icone: 'user', taille: 'modal-lg', formulaire: formulaire} only %}
+    {% block corps %}
+        {{ include('profil/_formulaire.html.twig') }}
+    {% endblock %}
+{% endembed %}

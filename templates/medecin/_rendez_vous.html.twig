@@ -1,0 +1,57 @@
+<section class="panel">
+    <div class="panel-header">
+        <h2 class="panel-title"><i class="fas fa-{{ icone }}" aria-hidden="true"></i> {{ titre }}</h2>
+        <span class="badge-count">{{ liste|length }}</span>
+    </div>
+
+    {% for rdv in liste %}
+        <article class="appointment-item">
+            <div class="appointment-header">
+                <div>
+                    <h3>{{ rdv.patient.nomComplet }}</h3>
+                    <p>
+                        <i class="fas fa-phone" aria-hidden="true"></i> {{ rdv.patient.telephone ?: 'Non renseigné' }}
+                        <span class="statut statut-{{ rdv.statut.value }}">{{ rdv.statut.libelle }}</span>
+                    </p>
+                </div>
+                <div class="appointment-time">
+                    <i class="fas fa-calendar-day" aria-hidden="true"></i> {{ rdv.dateHeure|date('d/m/Y') }}<br>
+                    <i class="fas fa-clock" aria-hidden="true"></i> {{ rdv.dateHeure|date('H:i') }}
+                </div>
+            </div>
+            <div class="appointment-actions">
+                {% if rdv.peutEtreConfirme %}
+                    {{ include('components/_action.html.twig', {
+                        url: path('app_medecin_confirm_appointment', {id: rdv.id}),
+                        jeton: 'confirmer_rendez_vous',
+                        libelle: 'Confirmer',
+                        icone: 'check',
+                        classe: 'btn-success',
+                    }, with_context = false) }}
+                {% endif %}
+                {% if rdv.peutEtreAnnule %}
+                    {{ include('components/_action.html.twig', {
+                        url: path('app_medecin_reject_appointment', {id: rdv.id}),
+                        jeton: 'refuser_rendez_vous',
+                        libelle: 'Refuser',
+                        icone: 'times',
+                        classe: 'btn-danger',
+                        confirmation: 'Refuser le rendez-vous de ' ~ rdv.patient.nomComplet ~ ' ? Le créneau redeviendra libre.',
+                    }, with_context = false) }}
+                {% endif %}
+                {% if rdv.patient.id in suivis %}
+                    <a href="{{ path('app_dossier_show', {id: rdv.patient.id, from: 'dashboard'}) }}" class="btn btn-warning">
+                        <i class="fas fa-folder-open" aria-hidden="true"></i> Voir Dossier
+                    </a>
+                {% endif %}
+                {% if rdv.peutEtreConsulte %}
+                    <a href="{{ path('app_consultation_new', {id: rdv.id}) }}" class="btn btn-primary">
+                        <i class="fas fa-stethoscope" aria-hidden="true"></i> Consulter
+                    </a>
+                {% endif %}
+            </div>
+        </article>
+    {% else %}
+        {{ include('components/_vide.html.twig', {icone: 'calendar-check', message: vide}, with_context = false) }}
+    {% endfor %}
+</section>

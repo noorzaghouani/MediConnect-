@@ -3,42 +3,49 @@
 namespace App\Entity;
 
 use App\Repository\OrdonnanceRepository;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: OrdonnanceRepository::class)]
 class Ordonnance
 {
-    #[ORM\Id]
-    #[ORM\GeneratedValue]
-    #[ORM\Column]
-    private ?int $id = null;
+    use Identifiant;
 
-    #[ORM\ManyToOne(targetEntity: Patient::class, inversedBy: 'ordonnances')]
+    public const int LIGNES_MAX = 30;
+
+    #[ORM\ManyToOne(targetEntity: Patient::class)]
     #[ORM\JoinColumn(nullable: false)]
+    #[Assert\NotNull(message: 'Le patient est obligatoire.')]
     private ?Patient $patient = null;
 
     #[ORM\ManyToOne(targetEntity: Medecin::class)]
-    #[ORM\JoinColumn(nullable: true)]
-    private ?Medecin $medecin = null;
+    private ?Medecin $medecin;
 
-    #[ORM\OneToOne(targetEntity: Consultation::class)]
-    #[ORM\JoinColumn(nullable: true)]
-    private ?Consultation $consultation = null;
+    #[ORM\OneToMany(mappedBy: 'ordonnance', targetEntity: LigneOrdonnance::class, cascade: ['persist'], fetch: 'EAGER', orphanRemoval: true)]
+    #[ORM\OrderBy(['id' => \SortDirection::Ascending])]
+    #[Assert\Valid]
+    #[Assert\Count(
+        min: 1,
+        max: self::LIGNES_MAX,
+        minMessage: 'Ajoutez au moins un médicament.',
+        maxMessage: 'Une ordonnance ne peut pas dépasser {{ limit }} médicaments.',
+    )]
+    private Collection $lignes;
 
-    #[ORM\Column(type: 'text')]
-    private ?string $contenu = null;
+    #[ORM\Column(name: 'contenu', type: Types::TEXT, nullable: true)]
+    private ?string $ancienTexte = null;
 
-    #[ORM\Column(type: 'datetime_immutable')]
-    private ?\DateTimeImmutable $createdAt = null;
+    #[ORM\Column]
+    private \DateTimeImmutable $createdAt;
 
-    public function __construct()
+    public function __construct(?Medecin $medecin)
     {
+        $this->medecin = $medecin;
+        $this->lignes = new ArrayCollection();
         $this->createdAt = new \DateTimeImmutable();
-    }
-
-    public function getId(): ?int
-    {
-        return $this->id;
     }
 
     public function getPatient(): ?Patient
@@ -46,20 +53,10 @@ class Ordonnance
         return $this->patient;
     }
 
-    public function setPatient(Patient $patient): self
+    public function setPatient(?Patient $patient): static
     {
         $this->patient = $patient;
-        return $this;
-    }
 
-    public function getConsultation(): ?Consultation
-    {
-        return $this->consultation;
-    }
-
-    public function setConsultation(?Consultation $consultation): self
-    {
-        $this->consultation = $consultation;
         return $this;
     }
 
@@ -68,31 +65,36 @@ class Ordonnance
         return $this->medecin;
     }
 
-    public function setMedecin(?Medecin $medecin): self
+    public function getLignes(): Collection
     {
-        $this->medecin = $medecin;
+        return $this->lignes;
+    }
+
+    public function addLigne(LigneOrdonnance $ligne): static
+    {
+        if (!$this->lignes->contains($ligne)) {
+            $this->lignes->add($ligne);
+            $ligne->setOrdonnance($this);
+            $this->ancienTexte = null;
+        }
+
         return $this;
     }
 
-    public function getContenu(): ?string
+    public function removeLigne(LigneOrdonnance $ligne): static
     {
-        return $this->contenu;
-    }
+        $this->lignes->removeElement($ligne);
 
-    public function setContenu(string $contenu): self
-    {
-        $this->contenu = $contenu;
         return $this;
     }
 
-    public function getCreatedAt(): ?\DateTimeImmutable
+    public function getAncienTexte(): ?string
+    {
+        return $this->ancienTexte;
+    }
+
+    public function getCreatedAt(): \DateTimeImmutable
     {
         return $this->createdAt;
-    }
-
-    public function setCreatedAt(\DateTimeImmutable $createdAt): self
-    {
-        $this->createdAt = $createdAt;
-        return $this;
     }
 }

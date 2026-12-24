@@ -4,7 +4,9 @@ namespace App\Repository;
 
 use App\Entity\Disponibilite;
 use App\Entity\Medecin;
+use App\Entity\Speciality;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
 
 class DisponibiliteRepository extends ServiceEntityRepository
@@ -14,42 +16,75 @@ class DisponibiliteRepository extends ServiceEntityRepository
         parent::__construct($registry, Disponibilite::class);
     }
 
-    /**
-     * Trouve toutes les disponibilités d'un médecin, triées par date
-     */
-    public function findByMedecinSorted(Medecin $medecin): array
+    public function findAVenir(Medecin $medecin): array
     {
-        return $this->createQueryBuilder('d')
-            ->where('d.medecin = :medecin')
-            ->andWhere('d.dateDebut >= :now')
-            ->setParameter('medecin', $medecin)
-            ->setParameter('now', new \DateTime('today'))
-            ->orderBy('d.dateDebut', 'ASC')
+        return $this->duMedecin($medecin)
+            ->andWhere('d.dateDebut >= :aujourdhui')
+            ->setParameter('aujourdhui', new \DateTimeImmutable('today'))
             ->getQuery()
             ->getResult();
     }
 
-    /**
-     * Sauvegarde une disponibilité
-     */
-    public function save(Disponibilite $entity, bool $flush = true): void
+    public function findEntre(Medecin $medecin, \DateTimeImmutable $debut, \DateTimeImmutable $fin): array
     {
-        $this->getEntityManager()->persist($entity);
-
-        if ($flush) {
-            $this->getEntityManager()->flush();
-        }
+        return $this->duMedecin($medecin)
+            ->andWhere('d.dateDebut < :fin')
+            ->andWhere('d.dateFin > :debut')
+            ->setParameter('debut', $debut)
+            ->setParameter('fin', $fin)
+            ->getQuery()
+            ->getResult();
     }
 
-    /**
-     * Supprime une disponibilité
-     */
-    public function remove(Disponibilite $entity, bool $flush = true): void
+    public function findReservables(Medecin $medecin): array
     {
-        $this->getEntityManager()->remove($entity);
+        return $this->reservables()
+            ->andWhere('d.medecin = :medecin')
+            ->setParameter('medecin', $medecin)
+            ->orderBy('d.dateDebut')
+            ->getQuery()
+            ->getResult();
+    }
 
-        if ($flush) {
-            $this->getEntityManager()->flush();
+    public function findReservablesLe(\DateTimeImmutable $jour, ?Speciality $specialite): array
+    {
+        $requete = $this->reservables()
+            ->andWhere('d.dateDebut >= :debut')
+            ->andWhere('d.dateDebut < :fin')
+            ->setParameter('debut', $jour->setTime(0, 0))
+            ->setParameter('fin', $jour->setTime(0, 0)->modify('+1 day'))
+            ->orderBy('m.nom')
+            ->addOrderBy('m.id')
+            ->addOrderBy('d.dateDebut');
+
+        if (null !== $specialite) {
+            $requete->andWhere('m.specialite = :specialite')->setParameter('specialite', $specialite);
         }
+
+        return $requete->getQuery()->getResult();
+    }
+
+    private function duMedecin(Medecin $medecin): QueryBuilder
+    {
+        return $this->createQueryBuilder('d')
+            ->addSelect('r')
+            ->leftJoin('d.rendezVous', 'r')
+            ->where('d.medecin = :medecin')
+            ->setParameter('medecin', $medecin)
+            ->orderBy('d.dateDebut');
+    }
+
+    private function reservables(): QueryBuilder
+    {
+        return $this->createQueryBuilder('d')
+            ->addSelect('r', 'm', 's')
+            ->leftJoin('d.rendezVous', 'r')
+            ->join('d.medecin', 'm')
+            ->leftJoin('m.specialite', 's')
+            ->where('r.id IS NULL')
+            ->andWhere('d.dateDebut > :maintenant')
+            ->andWhere('m.estVerifie = true')
+            ->andWhere('m.actif = true')
+            ->setParameter('maintenant', new \DateTimeImmutable());
     }
 }

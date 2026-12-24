@@ -1,0 +1,205 @@
+h1, h2, h3, h4 {
+    font-weight: 700;
+}
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 9px 18px;
+    border: 0;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    color: white;
+    background-color: var(--fond, var(--primary-teal));
+}
+
+.btn:hover,
+.btn:focus,
+.btn:active {
+    color: white;
+    background-color: var(--fond-actif, var(--primary-teal-dark));
+}
+
+.btn:focus-visible,
+.form-control:focus,
+.form-select:focus {
+    box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.25);
+}
+
+.btn-secondary { --fond: var(--gray-500);       --fond-actif: var(--gray-600); }
+.btn-success   { --fond: var(--success-green);  --fond-actif: var(--success-dark); }
+.btn-warning   { --fond: var(--warning-orange); --fond-actif: var(--warning-dark); }
+.btn-danger    { --fond: var(--danger-red);     --fond-actif: var(--danger-dark); }
+.btn-info      { --fond: var(--info-blue);      --fond-actif: var(--info-dark); }
+
+.form-label,
+.col-form-label {
+    padding: 0;
+    margin-bottom: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--gray-700);
+}
+
+.form-label i {
+    color: var(--primary-teal);
+}
+
+.form-label.required::after,
+.col-form-label.required::after {
+    content: ' *';
+    color: var(--danger-red);
+}
+
+.form-control,
+.form-select {
+    padding: 11px 16px;
+    border: 1px solid var(--gray-300);
+    border-radius: 10px;
+    font-size: 14px;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--primary-teal);
+}
+
+.form-select {
+    padding-right: 40px;
+}
+
+.form-check-input:checked {
+    background-color: var(--primary-teal);
+    border-color: var(--primary-teal);
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 0 20px;
+}
+
+.form-row > div > .btn {
+    margin-top: 29px;
+    min-height: 45px;
+}
+
+.form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 15px;
+    margin-top: 30px;
+    padding-top: 25px;
+    border-top: 1px solid var(--gray-200);
+}
+
+.password-input {
+    position: relative;
+}
+
+.password-input .form-control {
+    padding-right: 48px;
+    background-image: none;
+}
+
+.toggle-password {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 46px;
+    height: 45px;
+    border: 0;
+    background: none;
+    color: var(--gray-400);
+}
+
+.toggle-password:hover {
+    color: var(--primary-teal);
+}
+
+.alert {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border: 0;
+    border-left: 4px solid;
+    border-radius: 8px;
+}
+
+.alert-success { color: var(--success-text); background: var(--success-bg); border-color: var(--success-green); }
+.alert-warning { color: var(--warning-text); background: var(--warning-bg); border-color: var(--warning-orange); }
+.alert-danger  { color: var(--danger-text);  background: var(--danger-bg);  border-color: var(--danger-red); }
+.alert-info    { color: var(--info-text);    background: var(--info-bg);    border-color: var(--info-blue); }
+
+.badge {
+    padding: 6px 10px;
+}
+
+.table {
+    margin-bottom: 0;
+    font-size: 14px;
+    vertical-align: middle;
+}
+
+.table > :not(caption) > * > * {
+    padding: 14px 20px;
+}
+
+.table thead th {
+    border-bottom-color: var(--gray-200);
+    background: var(--gray-50);
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--gray-600);
+}
+
+.table > :not(:first-child) {
+    border-top: 0;
+}
+
+.table .text-end {
+    white-space: nowrap;
+}
+
+.table tbody tr:hover {
+    background: var(--gray-50);
+}
+
+.modal-content {
+    overflow: hidden;
+    border: 0;
+    border-radius: 16px;
+}
+
+.modal-header {
+    padding: 18px 25px;
+    color: white;
+    background: var(--primary-teal);
+}
+
+.modal-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 20px;
+}
+
+.title-icon {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    font-size: 17px;
+    color: var(--primary-teal);
+    background: white;
+}
+
+.modal-body {
+    padding: 25px;
+}

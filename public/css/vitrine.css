@@ -1,0 +1,43 @@
+.vitrine {
+    position: relative;
+    display: grid;
+    grid-template-rows: auto 1fr;
+    justify-items: center;
+    min-height: 100vh;
+    color: white;
+    background: linear-gradient(160deg, var(--primary-teal), var(--primary-teal-dark) 60%, var(--navy));
+}
+
+.vitrine > :is(header, main, footer) {
+    width: min(1200px, 100% - 48px);
+}
+
+.barre {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 24px 0;
+}
+
+.logo,
+.logo:hover {
+    font-size: 26px;
+    font-weight: 800;
+    white-space: nowrap;
+    text-decoration: none;
+    color: white;
+}
+
+.logo i {
+    margin-right: 6px;
+}
+
+@media (max-width: 560px) {
+    .logo,
+    .logo:hover {
+        font-size: 22px;
+    }
+}

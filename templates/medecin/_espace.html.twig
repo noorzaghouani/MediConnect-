@@ -1,0 +1,10 @@
+{% extends 'espace.html.twig' %}
+
+{% set espace = 'medecin' %}
+{% set profil = {icone: 'user-md', nom: app.user.titre, role: app.user.libelleSpecialite} %}
+{% set menu = [
+    {route: 'app_medecin_dashboard', icone: 'calendar-check', libelle: 'Mes Rendez-vous'},
+    {route: 'app_medecin_disponibilites', icone: 'calendar-alt', libelle: 'Mes Disponibilités'},
+    {route: 'app_medecin_patients', icone: 'users', libelle: 'Mes Patients'},
+    {route: 'app_medecin_ordonnances', icone: 'file-prescription', libelle: 'Ordonnances', prefixe: 'app_medecin_ordonnance'},
+] %}

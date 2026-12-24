@@ -1,0 +1,70 @@
+{% extends 'medecin/_espace.html.twig' %}
+
+{% set creation = ordonnance.id is null %}
+{% set titre = creation ? 'Nouvelle Ordonnance' : "Modifier l'Ordonnance" %}
+{% set icone = creation ? 'plus-circle' : 'edit' %}
+{% set sousTitre = creation ? 'Créer une ordonnance pour un patient' : ordonnance.patient.nomListe %}
+{% set retour = {url: urlRetour, libelle: creation ? 'Retour' : 'Annuler'} %}
+{% set feuilleDeStyle = 'ordonnance' %}
+
+{% block contenu %}
+    <section class="panel">
+        {{ form_start(formulaire) }}
+            {{ form_errors(formulaire) }}
+
+            <h3 class="rubrique"><i class="fas fa-user" aria-hidden="true"></i> Patient</h3>
+            {% if creation %}
+                {{ form_row(formulaire.patient) }}
+            {% else %}
+                <p>
+                    <strong>{{ ordonnance.patient.nomListe }}</strong><br>
+                    <span class="small text-muted">Ordonnance créée le {{ ordonnance.createdAt|date('d/m/Y à H:i') }}</span>
+                </p>
+            {% endif %}
+
+            <div class="rubrique">
+                <h3><i class="fas fa-pills" aria-hidden="true"></i> Médicaments Prescrits</h3>
+                <button type="button" class="btn btn-success" data-ajouter-ligne>
+                    <i class="fas fa-plus" aria-hidden="true"></i> Ajouter un médicament
+                </button>
+            </div>
+
+            {% if ordonnance.ancienTexte %}
+                <div class="alert alert-warning">
+                    <i class="fas fa-exclamation-triangle" aria-hidden="true"></i>
+                    <div>
+                        Cette ancienne ordonnance est un texte libre. Reportez-la en lignes : le texte sera remplacé à l'enregistrement.
+                        <p class="ordonnance-texte">{{ ordonnance.ancienTexte }}</p>
+                    </div>
+                </div>
+            {% endif %}
+
+            {{ form_errors(formulaire.lignes) }}
+            {% set indices = formulaire.lignes.children|keys %}
+            <div data-lignes data-max="{{ constant('LIGNES_MAX', ordonnance) }}" data-prochain="{{ indices ? max(indices) + 1 : 0 }}">
+                {% for ligne in formulaire.lignes %}
+                    {{ include('medecin/ordonnance/_ligne.html.twig') }}
+                {% endfor %}
+            </div>
+            <template data-modele-ligne>
+                {{- include('medecin/ordonnance/_ligne.html.twig', {ligne: formulaire.lignes.vars.prototype}) -}}
+            </template>
+            {% do formulaire.lignes.setRendered() %}
+
+            {% for champ, suggestions in constant('App\\Form\\LigneOrdonnanceType::SUGGESTIONS') %}
+                <datalist id="suggestions-{{ champ }}">
+                    {% for suggestion in suggestions %}<option value="{{ suggestion }}"></option>{% endfor %}
+                </datalist>
+            {% endfor %}
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-check" aria-hidden="true"></i> {{ creation ? "Créer l'Ordonnance" : 'Enregistrer les Modifications' }}
+                </button>
+                <a href="{{ urlRetour }}" class="btn btn-secondary"><i class="fas fa-times" aria-hidden="true"></i> Annuler</a>
+            </div>
+        {{ form_end(formulaire) }}
+    </section>
+{% endblock %}
+
+{% block javascripts %}<script src="{{ asset('js/ordonnance.js') }}" type="module"></script>{% endblock %}

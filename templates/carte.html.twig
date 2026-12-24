@@ -1,0 +1,25 @@
+{% extends 'base.html.twig' %}
+
+{% block stylesheets %}
+    <link rel="stylesheet" href="{{ asset('css/vitrine.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/carte.css') }}">
+{% endblock %}
+
+{% block body_class %}vitrine{% endblock %}
+
+{% block body %}
+    <header class="barre">
+        <a href="{{ path('app_home') }}" class="logo"><i class="fas fa-stethoscope" aria-hidden="true"></i> MediConnect</a>
+    </header>
+
+    <main class="carte">
+        <div class="carte-formulaire">
+            <h1>{{ titre }}</h1>
+            <p class="carte-intro">{{ sousTitre }}</p>
+
+            {{ include('components/_messages.html.twig') }}
+            {% block formulaire %}{% endblock %}
+        </div>
+        <div class="carte-image"><img src="{{ asset(image) }}" alt=""></div>
+    </main>
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ titre }} - MediConnect{% endblock %}
+
+{% block stylesheets %}
+    <link rel="stylesheet" href="{{ asset('css/espace.css') }}">
+    {% if feuilleDeStyle is defined %}<link rel="stylesheet" href="{{ asset('css/' ~ feuilleDeStyle ~ '.css') }}">{% endif %}
+{% endblock %}
+
+{% block body_class %}espace espace-{{ espace }}{% endblock %}
+
+{% block body %}
+    {{ include('components/_sidebar.html.twig') }}
+
+    <main class="main-content">
+        <header class="header">
+            <div class="header-left">
+                <h1>
+                    {%- if icone is defined %}<i class="fas fa-{{ icone }}" aria-hidden="true"></i> {% endif -%}
+                    {{ titre }}
+                </h1>
+                {% if sousTitre is defined %}<p>{{ sousTitre }}</p>{% endif %}
+            </div>
+            <div class="header-right">
+                {% block actions %}
+                    {% if retour is defined %}
+                        <a href="{{ retour.url }}" class="btn btn-danger">
+                            <i class="fas fa-{{ retour.icone|default('arrow-left') }}" aria-hidden="true"></i>
+                            {{ retour.libelle|default('Retour') }}
+                        </a>
+                    {% else %}
+                        {{ render(controller('App\\Controller\\ProfilController::fenetre')) }}
+                        <a href="{{ path('app_logout') }}" class="btn btn-danger">
+                            <i class="fas fa-sign-out-alt" aria-hidden="true"></i> Déconnexion
+                        </a>
+                    {% endif %}
+                {% endblock %}
+            </div>
+        </header>
+
+        {{ include('components/_messages.html.twig') }}
+
+        {% block contenu %}{% endblock %}
+    </main>
+{% endblock %}

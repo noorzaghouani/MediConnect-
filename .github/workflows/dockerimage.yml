@@ -13,13 +13,16 @@ jobs:
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 
  
+      - name: Vérification de docker-compose
+        run: docker compose config --quiet
+ 
       - name: Build de l'image
-        run: docker build -t mediconnect:${{ github.sha }} .
+        run: docker build --build-arg VERSION=${{ github.sha }} -t mediconnect:${{ github.sha }} .
  
       - name: Scan Trivy
         run: |
           docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
-            aquasec/trivy:latest image \
+            aquasec/trivy:0.76.1@sha256:790fd66d1697395d8693d1acaa1ea702406a20f109b6fc7bac8db623eca6c06c image \
             --format table \
             --vuln-type os,library \
             --severity HIGH,CRITICAL \

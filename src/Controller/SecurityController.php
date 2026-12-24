@@ -2,54 +2,30 @@
 
 namespace App\Controller;
 
+use App\Security\EspacePersonnel;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Authentication\AuthenticationUtils;
 
 class SecurityController extends AbstractController
 {
-    #[Route(path: '/login', name: 'app_login')]
-    public function login(AuthenticationUtils $authenticationUtils): Response
+    #[Route('/login', name: 'app_login', methods: ['GET', 'POST'])]
+    public function login(AuthenticationUtils $authentification, EspacePersonnel $espacePersonnel): Response
     {
-        // Si l'utilisateur est déjà connecté, on le redirige vers SON dashboard
-        if ($this->getUser()) {
-            return $this->redirectToDashboard();
+        if (null !== $this->getUser()) {
+            return $this->redirect($espacePersonnel->urlDe($this->getUser()));
         }
 
-        // Récupérer l'erreur de connexion s'il y en a une
-        $error = $authenticationUtils->getLastAuthenticationError();
-        
-        // Dernier email saisi par l'utilisateur
-        $lastUsername = $authenticationUtils->getLastUsername();
-
-        // Afficher la page de connexion
         return $this->render('security/login.html.twig', [
-            'last_username' => $lastUsername,
-            'error' => $error
+            'last_username' => $authentification->getLastUsername(),
+            'error' => $authentification->getLastAuthenticationError(),
         ]);
     }
 
-    private function redirectToDashboard(): Response
+    #[Route('/logout', name: 'app_logout', methods: ['GET', 'POST'])]
+    public function logout(): never
     {
-        $user = $this->getUser();
-        
-        // Redirection selon le rôle
-        if (in_array('ROLE_ADMIN', $user->getRoles())) {
-            return $this->redirectToRoute('app_admin_dashboard');
-        }
-        
-        if (in_array('ROLE_MEDECIN', $user->getRoles())) {
-            return $this->redirectToRoute('app_medecin_dashboard');
-        }
-        
-        // Par défaut, dashboard patient
-        return $this->redirectToRoute('app_patient_dashboard');
-    }
-
-    #[Route(path: '/logout', name: 'app_logout')]
-    public function logout(): void
-    {
-        throw new \LogicException('Cette méthode sera interceptée par le firewall de déconnexion.');
+        throw new \LogicException('Cette adresse est traitée par le pare-feu de Symfony.');
     }
 }

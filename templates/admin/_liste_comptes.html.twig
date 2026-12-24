@@ -1,0 +1,72 @@
+{% extends 'admin/_espace.html.twig' %}
+
+{% block title %}Liste des {{ typeCompte }}s - MediConnect Admin{% endblock %}
+
+{% block contenu %}
+    <div class="page-header-actions">
+        <h2 class="section-title">Liste des {{ typeCompte }}s <span class="badge-count">{{ page.total }}</span></h2>
+        {{ include('components/_recherche.html.twig', {recherche: recherche, exemple: exempleRecherche}, with_context = false) }}
+    </div>
+
+    <section class="panel">
+        {% embed 'components/_tableau.html.twig' with {
+            elements: page.elements,
+            colonnes: ['#', 'Nom complet', 'Date de création'],
+            vide: {icone: 'users', message: 'Aucun compte pour le moment.'},
+            recherche: recherche,
+            precedents: (page.numero - 1) * constant('TAILLE', page),
+            champs: champs,
+        } only %}
+            {% block cellules %}
+                <td>{{ precedents + loop.index }}</td>
+                <td>
+                    <strong>{{ element.titre ?? element.nomComplet }}</strong>
+                    {% if not element.actif %}<span class="badge bg-secondary">Désactivé</span>{% endif %}
+                </td>
+                <td>{{ element.createdAt|date('d/m/Y') }}</td>
+            {% endblock %}
+            {% block boutons %}
+                {% set nom = element.titre ?? element.nomComplet %}
+                {% set fiche = {
+                    nom: nom,
+                    email: element.email,
+                    telephone: element.telephone ?: 'Non renseigné',
+                    specialite: element.libelleSpecialite ?? null,
+                } %}
+                <button type="button" class="btn btn-info" data-bs-toggle="modal" data-bs-target="#fiche"
+                        data-champs="{{ fiche|filter((valeur, cle) => champs[cle] is defined)|json_encode }}">
+                    <i class="fas fa-eye" aria-hidden="true"></i> Voir
+                </button>
+                {{ include('components/_action.html.twig', element.actif ? {
+                    url: path('app_admin_desactiver_compte', {id: element.id}),
+                    jeton: 'desactiver_compte',
+                    libelle: 'Désactiver',
+                    icone: 'user-slash',
+                    classe: 'btn-danger',
+                    confirmation: 'Désactiver le compte de ' ~ nom ~ ' ? Ses rendez-vous à venir seront annulés. Son historique médical est conservé.',
+                } : {
+                    url: path('app_admin_reactiver_compte', {id: element.id}),
+                    jeton: 'reactiver_compte',
+                    libelle: 'Réactiver',
+                    icone: 'user-check',
+                    classe: 'btn-success',
+                }, with_context = false) }}
+            {% endblock %}
+        {% endembed %}
+        {{ include('components/_pagination.html.twig', {page: page, criteres: recherche ? {q: recherche} : {}}, with_context = false) }}
+    </section>
+
+    {% embed 'components/_fenetre.html.twig' with {id: 'fiche', titre: 'Détails ' ~ typeCompte, icone: 'user', champs: champs} only %}
+        {% block corps %}
+            <dl class="fiche">
+                {% for champ, libelle in champs %}
+                    <dt>{{ libelle }}</dt>
+                    <dd data-champ="{{ champ }}"></dd>
+                {% endfor %}
+            </dl>
+            <div class="text-end">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fermer</button>
+            </div>
+        {% endblock %}
+    {% endembed %}
+{% endblock %}

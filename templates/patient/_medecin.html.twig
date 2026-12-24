@@ -1,0 +1,14 @@
+<div class="doctor-card">
+    <div class="personne">
+        <span class="avatar avatar-medecin"><i class="fas fa-user-md" aria-hidden="true"></i></span>
+        <div>
+            <h4 data-champ="titre">{{ nom }}</h4>
+            <p><i class="fas fa-stethoscope" aria-hidden="true"></i> <span data-champ="specialite">{{ specialite }}</span></p>
+            <p><i class="fas fa-phone" aria-hidden="true"></i> <span data-champ="telephone">{{ telephone }}</span></p>
+        </div>
+    </div>
+    <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#disponibilites"
+            data-url-creneaux="{{ url|default }}" data-champs="{{ {titre: 'Disponibilités - ' ~ nom}|json_encode }}">
+        <i class="fas fa-calendar-plus" aria-hidden="true"></i> Prendre RDV
+    </button>
+</div>

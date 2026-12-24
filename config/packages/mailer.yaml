@@ -1,3 +1,9 @@
 framework:
     mailer:
         dsn: '%env(MAILER_DSN)%'
+
+when@dev:
+    parameters:
+        env(MAILER_DSN): 'null://null'
+        env(EMAIL_EXPEDITEUR): 'nepasrepondre@mediconnect.test'
+        env(DEFAULT_URI): 'http://localhost:8000'

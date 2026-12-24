@@ -1,0 +1,14 @@
+<div class="modal fade" id="{{ id }}" tabindex="-1" aria-labelledby="{{ id }}-titre" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered {{ taille|default }}">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title" id="{{ id }}-titre">
+                    <span class="title-icon"><i class="fas fa-{{ icone }}" aria-hidden="true"></i></span>
+                    <span data-champ="titre">{{ titre }}</span>
+                </h2>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fermer"></button>
+            </div>
+            <div class="modal-body">{% block corps %}{% endblock %}</div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,9 @@
+{% extends 'emails/_message.html.twig' %}
+
+{% block contenu %}
+    <p>Voici le code à entrer sur MediConnect :</p>
+    <p style="margin: 24px 0; padding: 16px; font-size: 34px; font-weight: bold; letter-spacing: 8px; text-align: center; color: #0a2540; background: #f0fdfa; border-radius: 14px;">{{ code }}</p>
+    <p>Il est valable {{ minutes }} minutes. Ne le donnez à personne, même à quelqu'un qui dit travailler pour MediConnect.</p>
+{% endblock %}
+
+{% block pied %}Si vous n'avez pas demandé ce code, quelqu'un connaît peut-être votre mot de passe : changez-le.{% endblock %}

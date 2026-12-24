@@ -1,91 +1,50 @@
-{% extends 'base.html.twig' %}
+{% extends 'medecin/_espace.html.twig' %}
 
-{% block title %}Mes Patients - MediConnect{% endblock %}
+{% set titre = 'Mes Patients' %}
+{% set sousTitre = 'Gérez vos patients et accédez à leur historique médical.' %}
+{% set retour = {url: path('app_medecin_dashboard'), libelle: 'Accueil', icone: 'home'} %}
 
-{% block stylesheets %}
-    <link rel="stylesheet" href="{{ asset('css/common/variables.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/common/sidebar.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/common/buttons.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/common/cards.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/medecin/medecin_dashboard.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/medecin/patients.css') }}">
-{% endblock %}
-
-{% block custom_styles %}{% endblock %}
-
-{% block body %}
-    {% include 'medecin/_sidebar.html.twig' %}
-
-    <main class="main-content">
-        <header class="header">
-            <div class="header-left">
-                <h1>Mes Patients</h1>
-                <p>Gérez vos patients et accédez à leur historique médical.</p>
-            </div>
-            <div class="header-right">
-                <a href="{{ path('app_medecin_dashboard') }}" class="header-btn btn-secondary">
-                    <i class="fas fa-home"></i>
-                    Accueil
-                </a>
-            </div>
-        </header>
-
-        {% for message in app.flashes('success') %}
-            <div class="alert alert-success mt-3 mb-4">
-                <i class="fas fa-check-circle"></i> {{ message }}
-            </div>
-        {% endfor %}
-
-        <div class="panel">
-            <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0">
-                    <thead class="bg-light">
-                        <tr>
-                            <th class="py-3 ps-4">Patient</th>
-                            <th class="py-3 text-end pe-4">Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% if patientsWithRdv is empty %}
-                            <tr>
-                                <td colspan="2" class="text-center py-5 text-muted">
-                                    <i class="fas fa-users fa-2x mb-3"></i>
-                                    <p class="mb-0">Aucun patient trouvé.</p>
-                                </td>
-                            </tr>
-                        {% else %}
-                            {% for item in patientsWithRdv %}
-                                <tr>
-                                    <td class="ps-4">
-                                        <div class="d-flex align-items-center">
-                                            <div class="rounded-circle d-flex align-items-center justify-content-center me-3 patient-avatar-circle">
-                                                <i class="fas fa-user"></i>
-                                            </div>
-                                            <div>
-                                                <div class="fw-bold">{{ item.patient.nom|upper }} {{ item.patient.prenom }}</div>
-                                                <div class="small text-muted">
-                                                    <i class="fas fa-phone-alt"></i> {{ item.patient.telephone|default('Non renseigné') }}
-                                                </div>
-                                                <div class="small text-muted">{{ item.patient.email }}</div>
-                                            </div>
-                                        </div>
-                                    </td>
-                                    <td class="text-end pe-4">
-                                        <a href="{{ path('app_dossier_show', {'id': item.patient.id}) }}" class="action-btn btn-view me-2 no-decoration">
-                                            <i class="fas fa-folder-open"></i> Dossier
-                                        </a>
-                                        {% if item.nextRdv %}
-                                            <a href="{{ path('app_consultation_new', {'id': item.nextRdv.id}) }}" class="action-btn btn-primary no-decoration">
-                                                <i class="fas fa-stethoscope"></i> Consulter
-                                            </a>
-                                        {% endif %}
-                                    </td>
-                                </tr>
-                            {% endfor %}
-                        {% endif %}
-                    </tbody>
-                </table>
-            </div>
+{% block contenu %}
+    <section class="panel">
+        <div class="panel-header">
+            <h2 class="panel-title"><i class="fas fa-users" aria-hidden="true"></i> Patients suivis <span class="badge-count">{{ page.total }}</span></h2>
+            {{ include('components/_recherche.html.twig', {recherche: recherche, exemple: 'Filtrer par nom, email, téléphone...'}, with_context = false) }}
         </div>
-    </main>
+
+        {% embed 'components/_tableau.html.twig' with {
+            elements: page.elements,
+            colonnes: ['Patient'],
+            recherche: recherche,
+            aConsulter: aConsulter,
+            vide: {
+                icone: 'users',
+                message: 'Aucun patient pour le moment.',
+                conseil: 'Un patient apparaît ici dès que vous confirmez son premier rendez-vous.',
+            },
+        } only %}
+            {% block cellules %}
+                <td>
+                    <div class="personne">
+                        <span class="avatar"><i class="fas fa-user" aria-hidden="true"></i></span>
+                        <div>
+                            <strong>{{ element.nomListe }}</strong>
+                            <div class="small text-muted"><i class="fas fa-phone-alt" aria-hidden="true"></i> {{ element.telephone ?: 'Non renseigné' }}</div>
+                            <div class="small text-muted">{{ element.email }}</div>
+                        </div>
+                    </div>
+                </td>
+            {% endblock %}
+            {% block boutons %}
+                <a href="{{ path('app_dossier_show', {id: element.id}) }}" class="btn btn-warning">
+                    <i class="fas fa-folder-open" aria-hidden="true"></i> Dossier
+                </a>
+                {% if aConsulter[element.id] is defined %}
+                    <a href="{{ path('app_consultation_new', {id: aConsulter[element.id].id}) }}" class="btn btn-primary">
+                        <i class="fas fa-stethoscope" aria-hidden="true"></i> Consulter
+                    </a>
+                {% endif %}
+            {% endblock %}
+        {% endembed %}
+        {{ include('components/_pagination.html.twig', {page: page, criteres: recherche ? {q: recherche} : {}}, with_context = false) }}
+    </section>
 {% endblock %}

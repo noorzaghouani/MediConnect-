@@ -1,45 +1,184 @@
+name: mediconnect-
+
+x-commun: &commun
+  restart: unless-stopped
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  tmpfs: ["/tmp:size=128m"]
+  cpus: 1
+  pids_limit: 100
+  logging:
+    driver: json-file
+    options:
+      max-size: 10m
+      max-file: "5"
+
+x-application: &application
+  <<: *commun
+  image: ${APP_IMAGE:-mediconnect:local}
+  environment:
+    DATABASE_URL: mysql://mediconnect_app:%env(APP_DB_PASSWORD)%@database:3306/mediconnect?serverVersion=11.4.14-MariaDB&charset=utf8mb4
+    DEFAULT_URI: https://${DOMAINE:-mediconnect.com}
+    SYMFONY_TRUSTED_PROXIES: private_ranges
+  volumes:
+    - uploads:/var/www/html/var/uploads
+    - secrets_app:/run/secrets/app:ro
+  networks: [frontal, donnees]
+
 services:
-  app:
-    build: .
-    ports:
-      - "8000:80"
-    volumes:
-      - ./var/uploads:/var/www/html/var/uploads
-    env_file:
-      - .env.local
+  reverse-proxy:
+    <<: *commun
+    image: nginxinc/nginx-unprivileged:1.30-alpine@sha256:f5116ed4606f3eb015dd4a8e28cb9b351476dc0ad4bc6e9f93b19cec130cdf03
+    mem_limit: 128m
+    tmpfs: ["/tmp:size=128m", "/etc/nginx/conf.d:size=1m,uid=101"]
     environment:
-      - APP_ENV=prod
-      - DATABASE_URL=mysql://mediconnect_app:${APP_DB_PASSWORD}@database:3306/mediconnect?serverVersion=10.4.32-MariaDB&charset=utf8mb4
+      DOMAINE: ${DOMAINE:-mediconnect.com}
+    ports:
+      - "80:8080"
+      - "443:8443"
+    volumes:
+      - ./docker/nginx/default.conf:/etc/nginx/templates/default.conf.template:ro
+      - ./docker/certs:/etc/nginx/certs:ro
+    networks: [frontal]
+    depends_on:
+      app:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/sante"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  app:
+    <<: *application
+    build: .
+    mem_limit: 768m
     depends_on:
       database:
         condition: service_healthy
 
+  rappels:
+    <<: *application
+    mem_limit: 256m
+    stop_signal: SIGTERM
+    command:
+      - sh
+      - -c
+      - |
+        trap 'exit 0' TERM
+        while :; do
+          php bin/console app:envoyer-rappels --no-interaction && touch /tmp/rappels
+          sleep 900 & wait $$!
+        done
+    depends_on:
+      app:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "find /tmp/rappels -mmin -40 | grep -q ."]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+
   database:
-    image: mariadb:10.4
-    env_file:
-      - .env.local
+    <<: *commun
+    image: mariadb:11.4@sha256:a106fece95d9c406df814614fb6c7922df0687a04b38810c794223e12758eca0
+    user: mysql
+    mem_limit: 768m
+    pids_limit: 200
+    tmpfs: ["/tmp:size=128m", "/run/mysqld:size=1m,mode=1777"]
     environment:
-      - MYSQL_DATABASE=mediconnect
+      MARIADB_DATABASE: mediconnect
+      MARIADB_ROOT_HOST: localhost
+      MARIADB_ROOT_PASSWORD_FILE: /run/secrets/base/MYSQL_ROOT_PASSWORD
+      MARIADB_AUTO_UPGRADE: "1"
     volumes:
       - db_data:/var/lib/mysql
-      - ./docker/init-mediconnect-user.sh:/docker-entrypoint-initdb.d/init-mediconnect-user.sh
+      - secrets_base:/run/secrets/base:ro
+      - ./docker/init-mediconnect-user.sh:/docker-entrypoint-initdb.d/init-mediconnect-user.sh:ro
+    networks: [donnees]
+    depends_on:
+      vault-agent:
+        condition: service_healthy
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-p${MYSQL_ROOT_PASSWORD}"]
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
       interval: 5s
       timeout: 5s
       retries: 10
+      start_period: 60s
 
-  reverse-proxy:
-    image: nginx:alpine
-    restart: unless-stopped
-    ports:
-      - "80:80"
-      - "443:443"
+  vault:
+    <<: *commun
+    image: &vault hashicorp/vault:2.2.3@sha256:df86384e9c87a4b5fdabfd7440a2f00ca5689cbc78742278d53900dec781bf0f
+    entrypoint: ["vault"]
+    command: ["server", "-config=/vault/config/serveur.hcl"]
+    mem_limit: 512m
+    memswap_limit: 512m
+    environment:
+      VAULT_ADDR: http://127.0.0.1:8200
     volumes:
-      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
-      - ./docker/certs:/etc/nginx/certs:ro
+      - ./docker/vault:/vault/config:ro
+      - vault_data:/vault/file
+      - vault_acces:/vault/logs
+    networks: [coffre]
+    healthcheck:
+      test: ["CMD", "vault", "status"]
+      interval: 5s
+      timeout: 3s
+      retries: 3
+      start_period: 10s
+
+  vault-agent:
+    <<: *commun
+    image: *vault
+    entrypoint: ["vault"]
+    command: ["agent", "-config=/vault/config/agent.hcl"]
+    mem_limit: 256m
+    memswap_limit: 256m
+    tmpfs: ["/tmp:size=1m", "/vault/file:size=1m", "/vault/logs:size=1m"]
+    volumes:
+      - ./docker/vault/agent.hcl:/vault/config/agent.hcl:ro
+      - vault_acces:/vault/acces:ro
+      - secrets_app:/run/secrets/app
+      - secrets_base:/run/secrets/base
+    networks: [coffre]
     depends_on:
-      - app
+      vault:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "cd /run/secrets && test -s app/app.json && test -s base/APP_DB_PASSWORD && test -s base/MYSQL_ROOT_PASSWORD"]
+      interval: 5s
+      timeout: 3s
+      retries: 3
+      start_period: 30s
+
+  boite-essai:
+    <<: *commun
+    image: axllent/mailpit:v1.35.1@sha256:1f1a10999bb1ff72519f4d2693b1e08d878dd90f3beeb6abb5ecf1889f960721
+    profiles: [essai]
+    user: "65534:65534"
+    mem_limit: 128m
+    ports:
+      - "127.0.0.1:8025:8025"
+    networks: [frontal]
+
+networks:
+  frontal:
+  donnees:
+    internal: true
+  coffre:
+    internal: true
 
 volumes:
   db_data:
+  uploads:
+  vault_data:
+  vault_acces:
+  secrets_app: &memoire
+    driver_opts:
+      type: tmpfs
+      device: tmpfs
+      o: size=1m,mode=1777,nosuid,nodev,noexec
+  secrets_base: *memoire

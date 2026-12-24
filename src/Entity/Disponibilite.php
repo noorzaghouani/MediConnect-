@@ -2,76 +2,68 @@
 
 namespace App\Entity;
 
+use App\Repository\DisponibiliteRepository;
 use Doctrine\ORM\Mapping as ORM;
 
-#[ORM\Entity(repositoryClass: 'App\Repository\DisponibiliteRepository')]
-#[ORM\Table(name: 'disponibilite')]
+#[ORM\Entity(repositoryClass: DisponibiliteRepository::class)]
+#[ORM\UniqueConstraint(name: 'uniq_disponibilite_medecin_debut', columns: ['medecin_id', 'date_debut'])]
 class Disponibilite
 {
-    #[ORM\Id]
-    #[ORM\GeneratedValue]
-    #[ORM\Column(type: 'integer')]
-    private ?int $id = null;
+    use Identifiant;
 
-    #[ORM\ManyToOne(targetEntity: 'App\Entity\Medecin', inversedBy: 'disponibilites')]
-    #[ORM\JoinColumn(nullable: false)]
-    private ?Medecin $medecin = null;
+    public const int DUREE_MINUTES = 20;
 
-    #[ORM\Column(type: 'datetime')]
-    private ?\DateTimeInterface $dateDebut = null;
+    #[ORM\OneToOne(mappedBy: 'disponibilite', targetEntity: RendezVous::class)]
+    private ?RendezVous $rendezVous = null;
 
-    #[ORM\Column(type: 'datetime')]
-    private ?\DateTimeInterface $dateFin = null;
+    public function __construct(
+        #[ORM\ManyToOne(targetEntity: Medecin::class)]
+        #[ORM\JoinColumn(nullable: false)]
+        private Medecin $medecin,
 
-    #[ORM\Column(type: 'boolean')]
-    private bool $estDisponible = true;
+        #[ORM\Column]
+        private \DateTimeImmutable $dateDebut,
 
-    public function getId(): ?int
-    {
-        return $this->id;
+        #[ORM\Column]
+        private \DateTimeImmutable $dateFin,
+    ) {
+        if ($dateFin <= $dateDebut) {
+            throw new \InvalidArgumentException('Un créneau doit se terminer après avoir commencé.');
+        }
     }
 
-    public function getMedecin(): ?Medecin
+    public function getMedecin(): Medecin
     {
         return $this->medecin;
     }
 
-    public function setMedecin(?Medecin $medecin): self
-    {
-        $this->medecin = $medecin;
-        return $this;
-    }
-
-    public function getDateDebut(): ?\DateTimeInterface
+    public function getDateDebut(): \DateTimeImmutable
     {
         return $this->dateDebut;
     }
 
-    public function setDateDebut(\DateTimeInterface $dateDebut): self
-    {
-        $this->dateDebut = $dateDebut;
-        return $this;
-    }
-
-    public function getDateFin(): ?\DateTimeInterface
+    public function getDateFin(): \DateTimeImmutable
     {
         return $this->dateFin;
     }
 
-    public function setDateFin(\DateTimeInterface $dateFin): self
+    public function getDuree(): int
     {
-        $this->dateFin = $dateFin;
-        return $this;
+        return intdiv($this->dateFin->getTimestamp() - $this->dateDebut->getTimestamp(), 60);
     }
 
-    public function isEstDisponible(): bool
+    public function estLibre(): bool
     {
-        return $this->estDisponible;
+        return null === $this->rendezVous;
     }
 
-    public function setEstDisponible(bool $estDisponible): self
+    public function estPasse(): bool
     {
-        $this->estDisponible = $estDisponible;
-        return $this;
+        return $this->dateDebut <= new \DateTimeImmutable();
+    }
+
+    public function definirRendezVous(?RendezVous $rendezVous): void
+    {
+        $this->rendezVous = $rendezVous;
     }
 }

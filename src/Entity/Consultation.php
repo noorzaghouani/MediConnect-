@@ -3,129 +3,91 @@
 namespace App\Entity;
 
 use App\Repository\ConsultationRepository;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: ConsultationRepository::class)]
 class Consultation
 {
-    #[ORM\Id]
-    #[ORM\GeneratedValue]
-    #[ORM\Column]
-    private ?int $id = null;
+    use Identifiant;
 
-    #[ORM\ManyToOne(inversedBy: 'consultations', targetEntity: DossierMedical::class)]
+    public const array TEMPERATURE = ['min' => 30, 'max' => 45];
+    public const array FREQUENCE_CARDIAQUE = ['min' => 40, 'max' => 200];
+
+    private const int TEXTE_MAX = 5000;
+
+    #[ORM\ManyToOne(targetEntity: DossierMedical::class, inversedBy: 'consultations')]
     #[ORM\JoinColumn(nullable: false)]
-    private ?DossierMedical $dossierMedical = null;
+    private DossierMedical $dossierMedical;
 
-    #[ORM\ManyToOne(inversedBy: 'consultations', targetEntity: Medecin::class)]
-    #[ORM\JoinColumn(nullable: false, onDelete: "CASCADE")]
-    private ?Medecin $medecin = null;
+    #[ORM\ManyToOne(targetEntity: Medecin::class)]
+    #[ORM\JoinColumn(nullable: false)]
+    private Medecin $medecin;
 
-    #[ORM\OneToOne(mappedBy: 'consultation', targetEntity: RendezVous::class)]
-    private ?RendezVous $rendezVous = null;
+    #[ORM\Column]
+    private \DateTimeImmutable $date;
 
-    #[ORM\Column(type: 'datetime')]
-    private ?\DateTimeInterface $date = null;
-
-    #[ORM\Column(type: 'text')]
-    #[Assert\NotBlank(message: "Le motif est obligatoire")]
+    #[ORM\Column(type: Types::TEXT)]
+    #[Assert\NotBlank(message: 'Le motif est obligatoire.')]
+    #[Assert\Length(max: self::TEXTE_MAX)]
     private ?string $motif = null;
 
-    #[ORM\Column(type: 'text')]
-    #[Assert\NotBlank(message: "Le diagnostic est obligatoire")]
+    #[ORM\Column(type: Types::TEXT)]
+    #[Assert\NotBlank(message: 'Le diagnostic est obligatoire.')]
+    #[Assert\Length(max: self::TEXTE_MAX)]
     private ?string $diagnostic = null;
 
-    #[ORM\Column(type: 'text', nullable: true)]
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
+    #[Assert\Length(max: self::TEXTE_MAX)]
     private ?string $observations = null;
 
-    #[ORM\Column(type: 'text', nullable: true)]
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
+    #[Assert\Length(max: self::TEXTE_MAX)]
     private ?string $symptomes = null;
 
-    #[ORM\Column(type: 'text', nullable: true)]
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
+    #[Assert\Length(max: self::TEXTE_MAX)]
     private ?string $allergies = null;
 
-    #[ORM\Column(type: 'string', length: 20, nullable: true)]
+    #[ORM\Column(length: 20, nullable: true)]
+    #[Assert\Regex(
+        pattern: '#^\d{1,3}([.,]\d)?\s?/\s?\d{1,3}([.,]\d)?$#',
+        message: "La tension s'écrit systolique/diastolique, par exemple 120/80.",
+    )]
     private ?string $tension = null;
 
-    #[ORM\Column(type: 'float', nullable: true)]
+    #[ORM\Column(nullable: true)]
     #[Assert\Range(
-        min: 30,
-        max: 45,
-        notInRangeMessage: "La température doit être entre {{ min }}° et {{ max }}°C"
+        min: self::TEMPERATURE['min'],
+        max: self::TEMPERATURE['max'],
+        notInRangeMessage: 'La température doit être entre {{ min }} et {{ max }} °C.',
     )]
     private ?float $temperature = null;
 
-    #[ORM\Column(type: 'integer', nullable: true)]
+    #[ORM\Column(nullable: true)]
     #[Assert\Range(
-        min: 40,
-        max: 200,
-        notInRangeMessage: "La fréquence cardiaque doit être entre {{ min }} et {{ max }} bpm"
+        min: self::FREQUENCE_CARDIAQUE['min'],
+        max: self::FREQUENCE_CARDIAQUE['max'],
+        notInRangeMessage: 'La fréquence cardiaque doit être entre {{ min }} et {{ max }} bpm.',
     )]
     private ?int $frequenceCardiaque = null;
 
-    public function __construct()
-    {
-        $this->date = new \DateTime();
-    }
-
-    public function getId(): ?int
-    {
-        return $this->id;
-    }
-
-    public function getDossierMedical(): ?DossierMedical
-    {
-        return $this->dossierMedical;
-    }
-
-    public function setDossierMedical(?DossierMedical $dossierMedical): self
+    public function __construct(DossierMedical $dossierMedical, Medecin $medecin)
     {
         $this->dossierMedical = $dossierMedical;
-        return $this;
+        $this->medecin = $medecin;
+        $this->date = new \DateTimeImmutable();
     }
 
-    public function getMedecin(): ?Medecin
+    public function getMedecin(): Medecin
     {
         return $this->medecin;
     }
 
-    public function setMedecin(?Medecin $medecin): self
-    {
-        $this->medecin = $medecin;
-        return $this;
-    }
-
-    public function getRendezVous(): ?RendezVous
-    {
-        return $this->rendezVous;
-    }
-
-    public function setRendezVous(?RendezVous $rendezVous): self
-    {
-        // Unset previous relation if needed
-        if ($rendezVous === null && $this->rendezVous !== null) {
-            $this->rendezVous->setConsultation(null);
-        }
-
-        // Set new relation
-        if ($rendezVous !== null && $rendezVous->getConsultation() !== $this) {
-            $rendezVous->setConsultation($this);
-        }
-
-        $this->rendezVous = $rendezVous;
-        return $this;
-    }
-
-    public function getDate(): ?\DateTimeInterface
+    public function getDate(): \DateTimeImmutable
     {
         return $this->date;
-    }
-
-    public function setDate(\DateTimeInterface $date): self
-    {
-        $this->date = $date;
-        return $this;
     }
 
     public function getMotif(): ?string
@@ -133,9 +95,10 @@ class Consultation
         return $this->motif;
     }
 
-    public function setMotif(string $motif): self
+    public function setMotif(?string $motif): static
     {
         $this->motif = $motif;
+
         return $this;
     }
 
@@ -144,9 +107,10 @@ class Consultation
         return $this->diagnostic;
     }
 
-    public function setDiagnostic(string $diagnostic): self
+    public function setDiagnostic(?string $diagnostic): static
     {
         $this->diagnostic = $diagnostic;
+
         return $this;
     }
 
@@ -155,9 +119,10 @@ class Consultation
         return $this->observations;
     }
 
-    public function setObservations(?string $observations): self
+    public function setObservations(?string $observations): static
     {
         $this->observations = $observations;
+
         return $this;
     }
 
@@ -166,9 +131,10 @@ class Consultation
         return $this->symptomes;
     }
 
-    public function setSymptomes(?string $symptomes): self
+    public function setSymptomes(?string $symptomes): static
     {
         $this->symptomes = $symptomes;
+
         return $this;
     }
 
@@ -177,9 +143,10 @@ class Consultation
         return $this->allergies;
     }
 
-    public function setAllergies(?string $allergies): self
+    public function setAllergies(?string $allergies): static
     {
         $this->allergies = $allergies;
+
         return $this;
     }
 
@@ -188,9 +155,10 @@ class Consultation
         return $this->tension;
     }
 
-    public function setTension(?string $tension): self
+    public function setTension(?string $tension): static
     {
         $this->tension = $tension;
+
         return $this;
     }
 
@@ -199,9 +167,10 @@ class Consultation
         return $this->temperature;
     }
 
-    public function setTemperature(?float $temperature): self
+    public function setTemperature(?float $temperature): static
     {
         $this->temperature = $temperature;
+
         return $this;
     }
 
@@ -210,9 +179,10 @@ class Consultation
         return $this->frequenceCardiaque;
     }
 
-    public function setFrequenceCardiaque(?int $frequenceCardiaque): self
+    public function setFrequenceCardiaque(?int $frequenceCardiaque): static
     {
         $this->frequenceCardiaque = $frequenceCardiaque;
+
         return $this;
     }
 }

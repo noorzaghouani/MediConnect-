@@ -1,0 +1,15 @@
+{% set apparences = {
+    success: {classe: 'success', icone: 'check-circle'},
+    warning: {classe: 'warning', icone: 'exclamation-triangle'},
+    error: {classe: 'danger', icone: 'exclamation-circle'},
+} %}
+{% for type, messages in app.flashes %}
+    {% set apparence = apparences[type] ?? {classe: 'info', icone: 'info-circle'} %}
+    {% for message in messages %}
+        <div class="alert alert-{{ apparence.classe }} alert-dismissible" role="alert">
+            <i class="fas fa-{{ apparence.icone }}" aria-hidden="true"></i>
+            <span>{{ message }}</span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
+        </div>
+    {% endfor %}
+{% endfor %}

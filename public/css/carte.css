@@ -1,0 +1,117 @@
+.carte {
+    display: grid;
+    grid-template-columns: 1.04fr 1fr;
+    align-self: center;
+    max-width: 960px;
+    margin-bottom: 56px;
+    overflow: hidden;
+    border-radius: 24px;
+    color: var(--gray-600);
+    background: white;
+    box-shadow: 0 24px 60px rgba(6, 24, 42, 0.4);
+}
+
+.carte-formulaire {
+    padding: 40px 12px 40px 52px;
+}
+
+.carte h1 {
+    margin-bottom: 12px;
+    font-size: 40px;
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.025em;
+    color: var(--navy);
+}
+
+.carte-intro {
+    margin-bottom: 26px;
+    line-height: 1.6;
+    text-wrap: balance;
+}
+
+.carte :is(.form-control, .form-select) {
+    padding-block: 14px;
+    padding-left: 18px;
+    border-radius: 14px;
+    font-size: 15px;
+}
+
+.carte .toggle-password {
+    width: 50px;
+    height: 52px;
+}
+
+.carte .btn {
+    --fond: var(--primary-teal-dark);
+    --fond-actif: var(--navy);
+
+    margin-top: 10px;
+    padding: 16px 40px;
+    border-radius: 50px;
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.carte-lien {
+    margin: 22px 0 0;
+    text-align: center;
+    font-size: 15px;
+}
+
+.carte-lien :is(a, .btn) {
+    font-weight: 700;
+    white-space: nowrap;
+    text-decoration: none;
+    color: var(--primary-teal-dark);
+}
+
+.carte .carte-lien .btn {
+    --fond: transparent;
+    --fond-actif: transparent;
+
+    margin: 0;
+    padding: 0;
+    font-size: inherit;
+}
+
+.carte-image {
+    position: relative;
+    background: var(--primary-teal);
+    clip-path: polygon(17% 0, 100% 0, 100% 100%, 0 100%);
+}
+
+.carte-image img {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 82%;
+    clip-path: polygon(calc(17% + 9px) 0, 100% 0, 100% 100%, 9px 100%);
+}
+
+@media (max-width: 860px) {
+    .carte {
+        grid-template-columns: 1fr;
+        max-width: 460px;
+    }
+
+    .carte-formulaire {
+        padding: 14px 24px 28px;
+    }
+
+    .carte h1 {
+        font-size: 34px;
+    }
+
+    .carte-image {
+        order: -1;
+        height: 190px;
+        clip-path: polygon(0 0, 100% 0, 100% 82%, 0 100%);
+    }
+
+    .carte-image img {
+        object-position: 50% 74%;
+        clip-path: polygon(0 0, 100% 0, 100% calc(82% - 5px), 0 calc(100% - 5px));
+    }
+}

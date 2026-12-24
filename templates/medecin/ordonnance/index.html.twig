@@ -1,116 +1,51 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mes Ordonnances - MediConnect</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="{{ asset('css/medecin/medecin_dashboard.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/medecin/ordonnance.css') }}">
-</head>
-<body>
-    {% include 'medecin/_sidebar.html.twig' %}
+{% extends 'medecin/_espace.html.twig' %}
 
-    <main class="main-content">
-        <header class="header">
-            <div class="header-left">
-                <h1><i class="fas fa-file-prescription"></i> Mes Ordonnances</h1>
-                <p>Gérer et consulter les ordonnances prescrites</p>
-            </div>
-            <div class="header-right">
-                <a href="{{ path('app_medecin_ordonnance_new') }}" class="header-btn btn-primary">
-                    <i class="fas fa-plus"></i> Nouvelle Ordonnance
-                </a>
-            </div>
-        </header>
+{% set titre = 'Mes Ordonnances' %}
+{% set icone = 'file-prescription' %}
+{% set sousTitre = 'Gérer et consulter les ordonnances prescrites' %}
 
-        <!-- Flash Messages -->
-        {% for message in app.flashes('success') %}
-            <div class="alert alert-success mt-3 mb-4">
-                <i class="fas fa-check-circle"></i> {{ message }}
-            </div>
-        {% endfor %}
+{% block actions %}
+    <a href="{{ path('app_medecin_ordonnance_new') }}" class="btn btn-primary">
+        <i class="fas fa-plus" aria-hidden="true"></i> Nouvelle Ordonnance
+    </a>
+{% endblock %}
 
-        {% for message in app.flashes('error') %}
-            <div class="alert alert-error mt-3 mb-4">
-                <i class="fas fa-exclamation-circle"></i> {{ message }}
-            </div>
-        {% endfor %}
-
-        <!-- Ordonnances List -->
-        <div class="panel">
-            <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0">
-                    <thead class="bg-light">
-                        <tr>
-                            <th class="py-3 ps-4">Patient</th>
-                            <th class="py-3">Date de création</th>
-                            <th class="py-3">Aperçu</th>
-                            <th class="py-3 text-end pe-4">Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% if ordonnances is empty %}
-                            <tr>
-                                <td colspan="4" class="text-center py-5 text-muted">
-                                    <i class="fas fa-file-prescription fa-2x mb-3"></i>
-                                    <p class="mb-0">Aucune ordonnance trouvée.</p>
-                                </td>
-                            </tr>
-                        {% else %}
-                            {% for ordonnance in ordonnances %}
-                                <tr>
-                                    <td class="ps-4">
-                                        <div class="d-flex align-items-center">
-                                            <div class="rounded-circle d-flex align-items-center justify-content-center me-3 ordonnance-avatar-circle">
-                                                <i class="fas fa-user"></i>
-                                            </div>
-                                            <div>
-                                                <div class="fw-bold">{{ ordonnance.patient.nom|upper }} {{ ordonnance.patient.prenom }}</div>
-                                                {% if ordonnance.consultation %}
-                                                    <div class="small text-muted">
-                                                        <i class="fas fa-link"></i> Consultation {{ ordonnance.consultation.date|date('d/m/Y') }}
-                                                    </div>
-                                                {% endif %}
-                                            </div>
-                                        </div>
-                                    </td>
-                                    <td>
-                                        <div class="small">
-                                            <i class="fas fa-calendar"></i> {{ ordonnance.createdAt|date('d/m/Y') }}
-                                        </div>
-                                        <div class="small text-muted">{{ ordonnance.createdAt|date('H:i') }}</div>
-                                    </td>
-                                    <td>
-                                        <div class="ordonnance-preview">
-                                            {{ ordonnance.contenu|length > 80 ? ordonnance.contenu|slice(0, 80) ~ '...' : ordonnance.contenu }}
-                                        </div>
-                                    </td>
-                                    <td class="text-end pe-4">
-                                        <div style="display: flex; gap: 8px; justify-content: flex-end; align-items: center;">
-                                            <a href="{{ path('app_medecin_ordonnance_show', {'id': ordonnance.id}) }}" class="action-btn btn-view no-decoration">
-                                                <i class="fas fa-eye"></i> Voir
-                                            </a>
-                                            <a href="{{ path('app_medecin_ordonnance_edit', {'id': ordonnance.id}) }}" class="action-btn btn-edit no-decoration">
-                                                <i class="fas fa-edit"></i> Modifier
-                                            </a>
-                                            <form method="POST" action="{{ path('app_medecin_ordonnance_delete', {'id': ordonnance.id}) }}" class="inline-form" onsubmit="return confirm('Supprimer cette ordonnance?');" style="margin: 0;">
-                                                <input type="hidden" name="_token" value="{{ csrf_token('ordonnance_delete_' ~ ordonnance.id) }}">
-                                                <button type="submit" class="action-btn btn-delete">
-                                                    <i class="fas fa-trash"></i> Supprimer
-                                                </button>
-                                            </form>
-                                        </div>
-                                    </td>
-                                </tr>
-                            {% endfor %}
-                        {% endif %}
-                    </tbody>
-                </table>
-            </div>
+{% block contenu %}
+    <section class="panel">
+        <div class="panel-header">
+            <h2 class="panel-title"><i class="fas fa-list" aria-hidden="true"></i> Ordonnances prescrites <span class="badge-count">{{ page.total }}</span></h2>
+            {{ include('components/_recherche.html.twig', {recherche: recherche, exemple: 'Filtrer par nom de patient...'}, with_context = false) }}
         </div>
-    </main>
-</body>
-</html>
+
+        {% embed 'components/_tableau.html.twig' with {
+            elements: page.elements,
+            colonnes: ['Patient', 'Date de création', 'Aperçu'],
+            recherche: recherche,
+            vide: {icone: 'file-prescription', message: 'Aucune ordonnance trouvée.'},
+        } only %}
+            {% block cellules %}
+                <td>
+                    <div class="personne">
+                        <span class="avatar"><i class="fas fa-user" aria-hidden="true"></i></span>
+                        <strong>{{ element.patient.nomListe }}</strong>
+                    </div>
+                </td>
+                <td>
+                    <i class="fas fa-calendar" aria-hidden="true"></i> {{ element.createdAt|date('d/m/Y') }}
+                    <div class="small text-muted">{{ element.createdAt|date('H:i') }}</div>
+                </td>
+                <td class="apercu">{{ element.lignes|map(ligne => ligne.medicament)|join(', ') ?: element.ancienTexte }}</td>
+            {% endblock %}
+            {% block boutons %}
+                <a href="{{ path('app_medecin_ordonnance_show', {id: element.id}) }}" class="btn btn-primary">
+                    <i class="fas fa-eye" aria-hidden="true"></i> Voir
+                </a>
+                <a href="{{ path('app_medecin_ordonnance_edit', {id: element.id}) }}" class="btn btn-warning">
+                    <i class="fas fa-edit" aria-hidden="true"></i> Modifier
+                </a>
+                {{ include('medecin/ordonnance/_supprimer.html.twig', {ordonnance: element}, with_context = false) }}
+            {% endblock %}
+        {% endembed %}
+        {{ include('components/_pagination.html.twig', {page: page, criteres: recherche ? {q: recherche} : {}}, with_context = false) }}
+    </section>
+{% endblock %}
