@@ -2,82 +2,51 @@
 
 namespace App\Command\Dev;
 
-use App\Entity\Disponibilite;
+use App\Exception\RegleMetierException;
+use App\Form\Model\PlageHoraire;
 use App\Repository\MedecinRepository;
-use Doctrine\ORM\EntityManagerInterface;
+use App\Service\DisponibiliteService;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
-use Symfony\Component\Console\Input\InputInterface;
-use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
+use Symfony\Component\DependencyInjection\Attribute\When;
 
+#[When(env: 'dev')]
 #[AsCommand(
     name: 'app:seed-disponibilites',
-    description: 'Ajouter des disponibilités de test pour tous les médecins',
+    description: 'Ouvre une semaine de créneaux de démonstration pour chaque médecin vérifié',
 )]
-class SeedDisponibilitesCommand extends Command
+final readonly class SeedDisponibilitesCommand
 {
+    private const array PLAGES = [['09:00', '12:00'], ['14:00', '18:00']];
+
     public function __construct(
-        private EntityManagerInterface $entityManager,
-        private MedecinRepository $medecinRepository
+        private MedecinRepository $medecins,
+        private DisponibiliteService $disponibilites,
     ) {
-        parent::__construct();
     }
 
-    protected function execute(InputInterface $input, OutputInterface $output): int
+    public function __invoke(SymfonyStyle $io): int
     {
-        $io = new SymfonyStyle($input, $output);
+        $crees = 0;
 
-        // Récupérer tous les médecins
-        $medecins = $this->medecinRepository->findAll();
+        foreach ($this->medecins->findBy(['estVerifie' => true]) as $medecin) {
+            for ($jour = 1; $jour <= 7; ++$jour) {
+                foreach (self::PLAGES as [$debut, $fin]) {
+                    $plage = new PlageHoraire();
+                    $plage->date = new \DateTimeImmutable("+$jour days");
+                    $plage->heureDebut = new \DateTimeImmutable($debut);
+                    $plage->heureFin = new \DateTimeImmutable($fin);
 
-        if (empty($medecins)) {
-            $io->error('Aucun médecin trouvé dans la base de données.');
-            return Command::FAILURE;
-        }
-
-        $count = 0;
-
-        foreach ($medecins as $medecin) {
-            // Créer des disponibilités pour les 7 prochains jours
-            for ($day = 1; $day <= 7; $day++) {
-                $date = new \DateTime("+{$day} days");
-
-                // Matin: 9h - 12h
-                $matinDebut = clone $date;
-                $matinDebut->setTime(9, 0);
-                $matinFin = clone $date;
-                $matinFin->setTime(12, 0);
-
-                $dispoMatin = new Disponibilite();
-                $dispoMatin->setMedecin($medecin);
-                $dispoMatin->setDateDebut($matinDebut);
-                $dispoMatin->setDateFin($matinFin);
-                $dispoMatin->setEstDisponible(true);
-
-                $this->entityManager->persist($dispoMatin);
-                $count++;
-
-                // Après-midi: 14h - 18h
-                $apremDebut = clone $date;
-                $apremDebut->setTime(14, 0);
-                $apremFin = clone $date;
-                $apremFin->setTime(18, 0);
-
-                $dispoAprem = new Disponibilite();
-                $dispoAprem->setMedecin($medecin);
-                $dispoAprem->setDateDebut($apremDebut);
-                $dispoAprem->setDateFin($apremFin);
-                $dispoAprem->setEstDisponible(true);
-
-                $this->entityManager->persist($dispoAprem);
-                $count++;
+                    try {
+                        $crees += $this->disponibilites->ouvrir($medecin, $plage);
+                    } catch (RegleMetierException) {
+                    }
+                }
             }
         }
 
-        $this->entityManager->flush();
-
-        $io->success("{$count} disponibilités créées pour " . count($medecins) . " médecin(s).");
+        $io->success(\sprintf('%d créneau(x) créé(s).', $crees));
 
         return Command::SUCCESS;
     }

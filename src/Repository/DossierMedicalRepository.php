@@ -3,21 +3,28 @@
 namespace App\Repository;
 
 use App\Entity\DossierMedical;
+use App\Entity\Patient;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
-/**
- * @extends ServiceEntityRepository<DossierMedical>
- *
- * @method DossierMedical|null find($id, $lockMode = null, $lockVersion = null)
- * @method DossierMedical|null findOneBy(array $criteria, array $orderBy = null)
- * @method DossierMedical[]    findAll()
- * @method DossierMedical[]    findBy(array $criteria, array $orderBy = null, $limit = null, $offset = null)
- */
 class DossierMedicalRepository extends ServiceEntityRepository
 {
     public function __construct(ManagerRegistry $registry)
     {
         parent::__construct($registry, DossierMedical::class);
+    }
+
+    public function findAvecConsultations(Patient $patient): ?DossierMedical
+    {
+        return $this->createQueryBuilder('d')
+            ->addSelect('c', 'm', 's')
+            ->leftJoin('d.consultations', 'c')
+            ->leftJoin('c.medecin', 'm')
+            ->leftJoin('m.specialite', 's')
+            ->where('d.patient = :patient')
+            ->setParameter('patient', $patient)
+            ->orderBy('c.date', 'DESC')
+            ->getQuery()
+            ->getOneOrNullResult();
     }
 }

@@ -1,0 +1,31 @@
+{% set patient = ordonnance.patient %}
+{% set medecin = ordonnance.medecin %}
+<article class="feuille" id="ordonnance-{{ ordonnance.id }}">
+    <header class="feuille-entete">
+        <h2><i class="fas fa-file-medical" aria-hidden="true"></i> ORDONNANCE MÉDICALE</h2>
+        <p>
+            <span><strong>Date :</strong> {{ ordonnance.createdAt|date('d/m/Y') }}</span>
+            <span><strong>N° Ordonnance :</strong> ORD-{{ '%05d'|format(ordonnance.id) }}</span>
+        </p>
+    </header>
+
+    <div class="feuille-parties">
+        <div>
+            <h3><i class="fas fa-user" aria-hidden="true"></i> Patient</h3>
+            <strong>{{ patient.nomListe }}</strong>
+            {% if patient.dateNaissance %}<p>Né(e) le {{ patient.dateNaissance|date('d/m/Y') }}</p>{% endif %}
+        </div>
+        <div>
+            <h3><i class="fas fa-user-md" aria-hidden="true"></i> Médecin</h3>
+            <strong>{{ medecin.titre ?? 'Médecin non spécifié' }}</strong>
+            <p>{{ medecin.libelleSpecialite ?? '' }}</p>
+        </div>
+    </div>
+
+    <div class="feuille-prescription">
+        <h3><i class="fas fa-pills" aria-hidden="true"></i> Prescription</h3>
+        {{ include('components/_lignes_ordonnance.html.twig') }}
+    </div>
+
+    <p class="feuille-signature">Signature du médecin</p>
+</article>

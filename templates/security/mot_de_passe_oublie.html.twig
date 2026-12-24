@@ -1,0 +1,17 @@
+{% extends 'carte.html.twig' %}
+
+{% set titre = 'Mot de passe oublié' %}
+{% set sousTitre = 'Donnez votre adresse : vous recevrez un email pour en choisir un nouveau' %}
+{% set image = 'images/log.png' %}
+
+{% block title %}MediConnect - Mot de passe oublié{% endblock %}
+
+{% block formulaire %}
+    {{ form_start(formulaire) }}
+        {{ form_errors(formulaire) }}
+        {{ form_row(formulaire.email) }}
+        <button type="submit" class="btn btn-primary w-100">Recevoir l'email</button>
+    {{ form_end(formulaire) }}
+
+    <p class="carte-lien">Vous l'avez retrouvé ? <a href="{{ path('app_login') }}">Se connecter</a></p>
+{% endblock %}

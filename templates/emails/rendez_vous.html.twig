@@ -1,0 +1,13 @@
+{% extends 'emails/_message.html.twig' %}
+
+{% set bouton = 'Voir mes rendez-vous' %}
+{% set motif = "EEEE d MMMM y 'à' HH:mm" %}
+
+{% block contenu %}
+    <p>{{ texte }}</p>
+    {% if ancienneDate is defined %}<p style="text-decoration: line-through;">{{ ancienneDate|date_fr(motif)|capitalize }}</p>{% endif %}
+    <p style="font-size: 20px; font-weight: bold; color: #0a2540;">{{ date|date_fr(motif)|capitalize }}</p>
+    <p>{{ suite }}</p>
+{% endblock %}
+
+{% block pied %}Cet email est automatique : inutile d'y répondre.{% endblock %}

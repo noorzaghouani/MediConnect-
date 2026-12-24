@@ -1,0 +1,11 @@
+{% if page.nombreDePages > 1 %}
+    <nav class="pagination-nav" aria-label="Pages de résultats">
+        {% if page.numero > 1 %}
+            <a href="{{ path(app.current_route, criteres|merge({page: page.numero - 1})) }}" class="btn btn-primary" rel="prev">&laquo; Précédent</a>
+        {% endif %}
+        <span>Page {{ page.numero }} / {{ page.nombreDePages }}</span>
+        {% if page.numero < page.nombreDePages %}
+            <a href="{{ path(app.current_route, criteres|merge({page: page.numero + 1})) }}" class="btn btn-primary" rel="next">Suivant &raquo;</a>
+        {% endif %}
+    </nav>
+{% endif %}

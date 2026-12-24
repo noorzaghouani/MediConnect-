@@ -1,0 +1,13 @@
+<fieldset class="medication-item" data-ligne>
+    <legend data-numero>Médicament</legend>
+    <div class="form-row">
+        {{ form_row(ligne.medicament) }}
+        {{ form_row(ligne.posologie) }}
+        {{ form_row(ligne.frequence) }}
+        {{ form_row(ligne.dureeJours) }}
+    </div>
+    <button type="button" class="btn btn-danger btn-icone" title="Supprimer" data-retirer-ligne>
+        <i class="fas fa-trash" aria-hidden="true"></i> Supprimer
+    </button>
+    {{ form_rest(ligne) }}
+</fieldset>

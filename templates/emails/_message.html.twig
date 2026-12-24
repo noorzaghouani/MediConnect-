@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ objet }}</title>
+</head>
+<body style="margin: 0; background: #f1f5f9;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-family: Arial, sans-serif; font-size: 16px; line-height: 1.6; color: #475569;">
+<tr>
+<td align="center" style="padding: 32px 16px;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width: 540px; background: #ffffff; border-radius: 20px;">
+    <tr>
+    <td style="padding: 20px 36px; font-size: 22px; font-weight: bold; color: #ffffff; background: #0d9488; border-radius: 20px 20px 0 0;">MediConnect</td>
+    </tr>
+    <tr>
+    <td style="padding: 28px 36px 32px;">
+        <h1 style="margin: 0 0 16px; font-size: 24px; line-height: 1.25; color: #0a2540;">{{ objet }}</h1>
+        {% block contenu %}{% endblock %}
+        {% if lien is defined %}
+            <p style="margin: 28px 0;">
+                <a href="{{ lien }}" style="display: inline-block; padding: 14px 32px; font-weight: bold; text-decoration: none; color: #ffffff; background: #0d7b73; border-radius: 50px;">{{ bouton }}</a>
+            </p>
+            <p style="margin: 0; font-size: 13px; word-break: break-all;">Si le bouton ne marche pas, copiez cette adresse dans votre navigateur :<br>{{ lien }}</p>
+        {% endif %}
+    </td>
+    </tr>
+    <tr>
+    <td style="padding: 16px 36px; font-size: 13px; color: #64748b; border-top: 1px solid #e2e8f0;">
+        {% block pied %}Si vous n'êtes pas à l'origine de cette demande, ignorez cet email : rien ne change.{% endblock %}
+    </td>
+    </tr>
+    </table>
+</td>
+</tr>
+</table>
+</body>
+</html>

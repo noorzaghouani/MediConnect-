@@ -1,0 +1,16 @@
+{% extends 'carte.html.twig' %}
+
+{% set titre = 'Nouveau mot de passe' %}
+{% set sousTitre = 'Au moins 12 caractères, avec une majuscule, une minuscule, un chiffre et un caractère spécial' %}
+{% set image = 'images/log.png' %}
+
+{% block title %}MediConnect - Nouveau mot de passe{% endblock %}
+
+{% block formulaire %}
+    {{ form_start(formulaire) }}
+        {{ form_errors(formulaire) }}
+        {{ form_row(formulaire.first) }}
+        {{ form_row(formulaire.second) }}
+        <button type="submit" class="btn btn-primary w-100">Enregistrer</button>
+    {{ form_end(formulaire) }}
+{% endblock %}

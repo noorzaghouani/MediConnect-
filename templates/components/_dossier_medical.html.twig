@@ -1,0 +1,61 @@
+{% set patient = dossier.patient %}
+<div class="dossier">
+    <section class="patient-info-card">
+        <div class="patient-avatar-large"><i class="fas fa-user" aria-hidden="true"></i></div>
+        <div>
+            <h2>{{ patient.nomListe }}</h2>
+            <div class="patient-meta">
+                <span><i class="fas fa-venus-mars" aria-hidden="true"></i> {{ patient.genre.libelle ?? 'N/A' }}</span>
+                <span><i class="fas fa-birthday-cake" aria-hidden="true"></i> {{ patient.dateNaissance ? patient.dateNaissance|date('d/m/Y') : 'N/A' }}</span>
+                <span><i class="fas fa-phone" aria-hidden="true"></i> {{ patient.telephone ?: 'N/A' }}</span>
+                <span><i class="fas fa-envelope" aria-hidden="true"></i> {{ patient.email }}</span>
+            </div>
+            <div class="dossier-meta">
+                <i class="fas fa-calendar-check" aria-hidden="true"></i> Dossier créé le {{ dossier.dateCreation|date('d/m/Y') }}
+            </div>
+        </div>
+    </section>
+
+    {{ include('components/_documents.html.twig', {dossier: dossier, formulaire: formulaire|default}, with_context = false) }}
+
+    <section class="panel">
+        <div class="panel-header">
+            <h2 class="panel-title"><i class="fas fa-history" aria-hidden="true"></i> Historique des Consultations</h2>
+            <span class="badge-count">{{ dossier.consultations|length }} consultation(s)</span>
+        </div>
+
+        {% for consultation in dossier.consultations %}
+            <article class="consultation-card">
+                <div class="consultation-date-badge">
+                    <span class="date-day">{{ consultation.date|date('d') }}</span>
+                    <span class="date-month">{{ consultation.date|date_fr('MMM') }}</span>
+                    <span class="date-year">{{ consultation.date|date('Y') }}</span>
+                </div>
+
+                <div class="consultation-content">
+                    <div class="consultation-header">
+                        <h3>{{ consultation.motif }}</h3>
+                        <span class="small text-muted"><i class="fas fa-user-md" aria-hidden="true"></i> {{ consultation.medecin.titre }}</span>
+                    </div>
+
+                    {% for rubrique in [
+                        {titre: 'Symptômes', icone: 'thermometer-half', texte: consultation.symptomes},
+                        {titre: 'Allergies', icone: 'exclamation-triangle', texte: consultation.allergies},
+                        {titre: 'Constantes Vitales', icone: 'heartbeat', texte: [
+                            consultation.tension ? 'Tension : ' ~ consultation.tension ~ ' mmHg',
+                            consultation.temperature ? 'Température : ' ~ consultation.temperature ~ ' °C',
+                            consultation.frequenceCardiaque ? 'FC : ' ~ consultation.frequenceCardiaque ~ ' bpm',
+                        ]|filter(mesure => mesure)|join(' · ')},
+                        {titre: 'Diagnostic', icone: 'stethoscope', texte: consultation.diagnostic},
+                        {titre: 'Observations', icone: 'notes-medical', texte: consultation.observations},
+                    ]|filter(rubrique => rubrique.texte) %}
+                        <h4><i class="fas fa-{{ rubrique.icone }}" aria-hidden="true"></i> {{ rubrique.titre }}</h4>
+                        <p class="consultation-texte">{{ rubrique.texte }}</p>
+                    {% endfor %}
+                </div>
+            </article>
+        {% else %}
+            {{ include('components/_vide.html.twig', {icone: 'clipboard-list', titre: 'Aucune consultation enregistrée', message: vide}, with_context = false) }}
+        {% endfor %}
+    </section>
+</div>

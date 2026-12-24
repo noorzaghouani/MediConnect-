@@ -1,0 +1,7 @@
+<form method="post" action="{{ url }}" class="d-inline"{% if confirmation is defined %} data-confirmer="{{ confirmation }}"{% endif %}>
+    <input type="hidden" name="_token" value="{{ csrf_token(jeton) }}">
+    <button type="submit" class="btn {{ classe|default('btn-primary') }}" title="{{ libelle }}">
+        {% if icone is defined %}<i class="fas fa-{{ icone }}" aria-hidden="true"></i>{% endif %}
+        {{ libelle }}
+    </button>
+</form>

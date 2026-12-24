@@ -1,40 +1,27 @@
 #!/bin/sh
-set -e
+set -eu
 
-echo "Attente de la disponibilite de MariaDB..."
-if [ -n "$DATABASE_URL" ]; then
-    until php -r '
-        $u = parse_url(getenv("DATABASE_URL"));
-        $host = $u["host"] ?? "database";
-        $port = $u["port"] ?? 3306;
-        $user = $u["user"] ?? "mediconnect_app";
-        $pass = isset($u["pass"]) ? urldecode($u["pass"]) : getenv("APP_DB_PASSWORD");
-        $db   = ltrim($u["path"] ?? "/mediconnect", "/");
-        try {
-            new PDO("mysql:host=" . $host . ";port=" . $port . ";dbname=" . $db, $user, $pass, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
-            exit(0);
-        } catch (\Throwable $e) {
-            exit(1);
-        }
-    ' 2>/dev/null; do
-        sleep 2
-    done
-else
-    until php -r "
-        try {
-            new PDO('mysql:host=database;port=3306;dbname=mediconnect', 'mediconnect_app', getenv('APP_DB_PASSWORD'), [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
-            exit(0);
-        } catch (\Throwable \$e) {
-            exit(1);
-        }
-    " 2>/dev/null; do
-        sleep 2
-    done
+mkdir -p /tmp/cache/prod
+
+while [ -z "${APP_SECRET:-}" ] && [ ! -s /run/secrets/app/app.json ]; do
+    echo "Secrets absents : Vault est verrouillé ou pas encore initialisé."
+    sleep 10
+done
+
+echo "Attente de la base de données..."
+essais=30
+until php bin/console dbal:run-sql --quiet 'SELECT 1'; do
+    essais=$((essais - 1))
+    if [ "$essais" -eq 0 ]; then
+        echo "La base de données ne répond pas : arrêt." >&2
+        exit 1
+    fi
+    sleep 2
+done
+
+if [ "$1" = apache2 ]; then
+    php bin/console doctrine:migrations:migrate --no-interaction --allow-no-migration
+    php bin/console app:load-specialities --no-interaction
 fi
-echo "MariaDB est pret !"
-
-php bin/console doctrine:migrations:migrate --no-interaction --allow-no-migration || true
-php bin/console app:load-specialities --no-interaction || true
-php bin/console app:init-admin --no-interaction || true
 
 exec "$@"

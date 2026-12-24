@@ -1,83 +1,37 @@
-{% extends 'base.html.twig' %}
+{% extends 'carte.html.twig' %}
+
+{% set titre = 'Bienvenue' %}
+{% set sousTitre = 'Connectez-vous pour accéder à votre espace de téléconsultation' %}
+{% set image = 'images/log.png' %}
 
 {% block title %}MediConnect - Connexion{% endblock %}
 
-{% block stylesheets %}
-    {{ parent() }}
-    <link rel="stylesheet" href="{{ asset('css/login/login.css') }}">
-{% endblock %}
-
-{% block body %}
-<div class="login-container">
-    <div class="login-card">
-        <div class="logo">
-            MediConnect
+{% block formulaire %}
+    {% if error %}
+        <div class="alert alert-danger" role="alert">
+            <i class="fas fa-exclamation-circle" aria-hidden="true"></i>
+            {{ error.messageKey|trans(error.messageData, 'security') }}
         </div>
+    {% endif %}
 
-        <div class="welcome-section">
-            <h1>Bienvenue</h1>
-            <p class="subtitle">Connectez-vous pour accéder à votre espace de téléconsultation</p>
+    <form method="post" action="{{ path('app_login') }}">
+        <div class="mb-3">
+            <label for="email" class="form-label">Adresse email</label>
+            <input type="email" id="email" name="email" class="form-control" value="{{ last_username }}"
+                   placeholder="Entrez votre adresse email" autocomplete="username" required autofocus>
         </div>
-
-        {% if error %}
-            <div class="alert alert-danger">
-                {{ error.messageKey|trans(error.messageData, 'security') }}
+        <div class="mb-3 position-relative">
+            <label for="password" class="form-label">Mot de passe</label>
+            <div class="password-input">
+                <input type="password" id="password" name="_password" class="form-control"
+                       placeholder="••••••••" autocomplete="current-password" required>
+                {{ include('components/_oeil.html.twig') }}
             </div>
-        {% endif %}
+            <p class="carte-lien m-0 position-absolute top-0 end-0"><a href="{{ path('app_mot_de_passe_oublie') }}">Mot de passe oublié ?</a></p>
+        </div>
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+        <button type="submit" class="btn btn-primary w-100">Se connecter</button>
+    </form>
 
-        <form method="post" action="{{ path('app_login') }}" class="login-form">
-            <div class="form-group">
-                <label for="email">Adresse email</label>
-                <input 
-                    type="email" 
-                    id="email" 
-                    name="email" 
-                    value="{{ last_username }}"
-                    placeholder="Entrez votre adresse email" 
-                    required 
-                    autofocus
-                >
-            </div>
-
-            <div class="form-group">
-                <label for="password">Mot de passe</label>
-                <div class="password-input">
-                    <input 
-                        type="password" 
-                        id="password" 
-                        name="_password"
-                        placeholder="••••••••" 
-                        required
-                    >
-                    <button type="button" class="toggle-password">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
-                            <circle cx="12" cy="12" r="3"/>
-                        </svg>
-                    </button>
-                </div>
-            </div>
-
-            <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
-
-            <a href="#" class="forgot-password">Mot de passe oublié ?</a>
-
-            <button type="submit" class="login-btn">Se connecter</button>
-
-            <p class="signup-text">
-                Vous n'avez pas de compte ? <a href="{{ path('app_register') }}" class="signup-link">S'inscrire</a>
-            </p>
-
-        </form>
-    </div>
-
-    <div class="image-section">
-        <img src="{{ asset('images/log.png') }}" alt="Consultation médicale">
-    </div>
-</div>
-{% endblock %}
-
-{% block javascripts %}
-    {{ parent() }}
-    <script src="{{ asset('js/login/login.js') }}"></script>
+    <p class="carte-lien">Vous n'avez pas de compte ? <a href="{{ path('app_register') }}">S'inscrire</a></p>
 {% endblock %}

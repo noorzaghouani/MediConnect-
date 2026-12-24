@@ -1,0 +1,6 @@
+<div class="empty-state">
+    <i class="fas fa-{{ icone }}" aria-hidden="true"></i>
+    {% if titre is defined %}<h3>{{ titre }}</h3>{% endif %}
+    <p>{{ message }}</p>
+    {% if conseil is defined %}<p class="small">{{ conseil }}</p>{% endif %}
+</div>

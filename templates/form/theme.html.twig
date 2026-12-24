@@ -1,0 +1,23 @@
+{% use 'bootstrap_5_layout.html.twig' %}
+
+{% block form_row_render %}
+    {%- set element = compound ? 'fieldset' : 'div' -%}
+    <{{ element }}{% with {attr: row_attr|merge({class: row_attr.class|default('mb-3')})} %}{{ block('attributes') }}{% endwith %}>
+        {{- form_label(form, null, icone is defined ? {icone: icone} : {}) -}}
+        {{- form_widget(form, widget_attr) -}}
+        {{- form_help(form) -}}
+        {{- form_errors(form) -}}
+    </{{ element }}>
+{% endblock %}
+
+{% block form_label_content %}
+    {%- if icone is defined -%}<i class="fas fa-{{ icone }}" aria-hidden="true"></i> {% endif -%}
+    {{- parent() -}}
+{% endblock %}
+
+{% block password_widget %}
+    <div class="password-input">
+        {{- parent() -}}
+        {{- include('components/_oeil.html.twig') -}}
+    </div>
+{% endblock %}

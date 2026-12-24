@@ -1,0 +1,10 @@
+{% extends espace ~ '/_espace.html.twig' %}
+
+{% set titre = 'Éditer Profil & Sécurité' %}
+{% set retour = {url: urlRetour} %}
+
+{% block contenu %}
+    <section class="panel">
+        {{ include('profil/_formulaire.html.twig') }}
+    </section>
+{% endblock %}

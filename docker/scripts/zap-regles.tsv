@@ -1,0 +1,8 @@
+10010	FAIL	(Cookie sans HttpOnly)
+10020	FAIL	(Page affichable dans le cadre d’un autre site)
+10021	FAIL	(X-Content-Type-Options absent)
+10023	FAIL	(Message de débogage visible)
+10037	FAIL	(Version de PHP visible)
+10038	FAIL	(Content-Security-Policy absente)
+10054	FAIL	(Cookie sans SameSite)
+90022	FAIL	(Erreur technique visible)

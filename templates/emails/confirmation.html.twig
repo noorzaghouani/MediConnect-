@@ -1,0 +1,8 @@
+{% extends 'emails/_message.html.twig' %}
+
+{% set bouton = 'Confirmer mon adresse' %}
+
+{% block contenu %}
+    <p>Un compte MediConnect vient d'être créé avec cette adresse. Pour l'ouvrir, cliquez sur le bouton, puis connectez-vous avec votre mot de passe.</p>
+    <p>Ce lien est valable 24 heures.</p>
+{% endblock %}

@@ -2,12 +2,15 @@
 
 namespace App\Entity;
 
+use App\Enum\Genre;
 use App\Repository\UserRepository;
+use App\Validator\TelephoneTunisien;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Security\Core\User\EquatableInterface;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
 use Symfony\Component\Validator\Constraints as Assert;
-use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 
 #[ORM\Entity(repositoryClass: UserRepository::class)]
 #[ORM\Table(name: 'users')]
@@ -16,24 +19,24 @@ use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 #[ORM\DiscriminatorMap([
     'patient' => Patient::class,
     'medecin' => Medecin::class,
-    'administrateur' => Administrateur::class
+    'administrateur' => Administrateur::class,
 ])]
-#[UniqueEntity(fields: ['email'], message: 'Il existe déjà un compte avec cette adresse email')]
-abstract class User implements UserInterface, PasswordAuthenticatedUserInterface
+abstract class User implements UserInterface, PasswordAuthenticatedUserInterface, EquatableInterface
 {
-    #[ORM\Id]
-    #[ORM\GeneratedValue]
-    #[ORM\Column]
-    private ?int $id = null;
+    use Identifiant;
+
+    public const string GROUPE_INSCRIPTION = 'inscription';
+
+    public const string AGE_MINIMAL = '-18 years';
+
+    private const string MOTIF_NOM = "/^[\p{L}\p{M}\s'’\-]+$/u";
 
     #[ORM\Column(length: 180, unique: true)]
-    #[Assert\NotBlank(message: "L'email est obligatoire")]
-    #[Assert\Email(message: "L'email '{{ value }}' n'est pas valide")]
+    #[Assert\NotBlank(message: "L'email est obligatoire.")]
+    #[Assert\Length(max: 180)]
+    #[Assert\Email(message: "L'email {{ value }} n'est pas valide.")]
     private ?string $email = null;
 
-    /**
-     * @var list<string>
-     */
     #[ORM\Column]
     private array $roles = [];
 
@@ -41,60 +44,54 @@ abstract class User implements UserInterface, PasswordAuthenticatedUserInterface
     private ?string $password = null;
 
     #[ORM\Column(length: 100)]
-    #[Assert\NotBlank(message: "Le nom est obligatoire")]
+    #[Assert\NotBlank(message: 'Le nom est obligatoire.')]
     #[Assert\Length(
         min: 2,
         max: 100,
-        minMessage: "Le nom doit contenir au moins {{ limit }} caractères",
-        maxMessage: "Le nom ne peut pas dépasser {{ limit }} caractères"
+        minMessage: 'Le nom doit contenir au moins {{ limit }} caractères.',
+        maxMessage: 'Le nom ne peut pas dépasser {{ limit }} caractères.',
     )]
+    #[Assert\Regex(self::MOTIF_NOM, message: "Le nom ne peut contenir que des lettres, des espaces, des apostrophes et des traits d'union.")]
     private ?string $nom = null;
 
     #[ORM\Column(length: 100)]
-    #[Assert\NotBlank(message: "Le prénom est obligatoire")]
+    #[Assert\NotBlank(message: 'Le prénom est obligatoire.')]
     #[Assert\Length(
         min: 2,
         max: 100,
-        minMessage: "Le prénom doit contenir au moins {{ limit }} caractères",
-        maxMessage: "Le prénom ne peut pas dépasser {{ limit }} caractères"
+        minMessage: 'Le prénom doit contenir au moins {{ limit }} caractères.',
+        maxMessage: 'Le prénom ne peut pas dépasser {{ limit }} caractères.',
     )]
+    #[Assert\Regex(self::MOTIF_NOM, message: "Le prénom ne peut contenir que des lettres, des espaces, des apostrophes et des traits d'union.")]
     private ?string $prenom = null;
 
     #[ORM\Column(length: 20)]
-    #[Assert\NotBlank(message: "Le téléphone est obligatoire")]
-    #[Assert\Regex(
-        pattern: "/^\+?[0-9\s.\-]{8,20}$/",
-        message: "Le numéro de téléphone n'est pas valide"
-    )]
+    #[Assert\NotBlank(message: 'Le téléphone est obligatoire.')]
+    #[TelephoneTunisien]
     private ?string $telephone = null;
 
-    #[ORM\Column(length: 10)]
-    #[Assert\NotBlank(message: "Le genre est obligatoire")]
-    #[Assert\Choice(
-        choices: ['homme', 'femme'],
-        message: "Veuillez choisir un genre valide"
-    )]
-    private ?string $genre = null;
+    #[ORM\Column(length: 10, nullable: true, enumType: Genre::class)]
+    #[Assert\NotNull(message: 'Le genre est obligatoire.', groups: [self::GROUPE_INSCRIPTION])]
+    private ?Genre $genre = null;
 
-    #[ORM\Column(type: 'date')]
-    #[Assert\NotNull(message: "La date de naissance est obligatoire")]
-    #[Assert\LessThan(
-        value: 'today',
-        message: "La date de naissance doit être dans le passé"
-    )]
-    private ?\DateTimeInterface $dateNaissance = null;
+    #[ORM\Column(type: Types::DATE_IMMUTABLE)]
+    #[Assert\NotNull(message: 'La date de naissance est obligatoire.')]
+    #[Assert\LessThanOrEqual(self::AGE_MINIMAL, message: 'Vous devez avoir au moins 18 ans.', groups: [self::GROUPE_INSCRIPTION])]
+    #[Assert\GreaterThan('-120 years', message: "La date de naissance n'est pas plausible.", groups: [self::GROUPE_INSCRIPTION])]
+    private ?\DateTimeImmutable $dateNaissance = null;
 
-    #[ORM\Column(type: 'datetime')]
-    private ?\DateTimeInterface $createdAt = null;
+    #[ORM\Column(options: ['default' => true])]
+    private bool $actif = true;
+
+    #[ORM\Column(options: ['default' => true])]
+    private bool $adresseConfirmee = true;
+
+    #[ORM\Column]
+    private \DateTimeImmutable $createdAt;
 
     public function __construct()
     {
-        $this->createdAt = new \DateTime();
-    }
-
-    public function getId(): ?int
-    {
-        return $this->id;
+        $this->createdAt = new \DateTimeImmutable();
     }
 
     public function getEmail(): ?string
@@ -102,7 +99,7 @@ abstract class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this->email;
     }
 
-    public function setEmail(string $email): static
+    public function setEmail(?string $email): static
     {
         $this->email = $email;
 
@@ -111,20 +108,14 @@ abstract class User implements UserInterface, PasswordAuthenticatedUserInterface
 
     public function getUserIdentifier(): string
     {
-        return (string) $this->email;
+        return $this->email ?: throw new \LogicException('Un compte sans adresse email ne peut pas être identifié.');
     }
 
     public function getRoles(): array
     {
-        $roles = $this->roles;
-        $roles[] = 'ROLE_USER';
-
-        return array_unique($roles);
+        return array_values(array_unique([...$this->roles, 'ROLE_USER']));
     }
 
-    /**
-     * @param array<string> $roles
-     */
     public function setRoles(array $roles): static
     {
         $this->roles = $roles;
@@ -144,10 +135,9 @@ abstract class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this;
     }
 
+    #[\Deprecated]
     public function eraseCredentials(): void
     {
-        // If you store any temporary, sensitive data on the user, clear it here
-        // $this->plainPassword = null;
     }
 
     public function getNom(): ?string
@@ -155,7 +145,7 @@ abstract class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this->nom;
     }
 
-    public function setNom(string $nom): static
+    public function setNom(?string $nom): static
     {
         $this->nom = $nom;
 
@@ -167,11 +157,21 @@ abstract class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this->prenom;
     }
 
-    public function setPrenom(string $prenom): static
+    public function setPrenom(?string $prenom): static
     {
         $this->prenom = $prenom;
 
         return $this;
+    }
+
+    public function getNomComplet(): string
+    {
+        return $this->prenom.' '.$this->nom;
+    }
+
+    public function getNomListe(): string
+    {
+        return trim(mb_strtoupper((string) $this->nom).' '.$this->prenom);
     }
 
     public function getTelephone(): ?string
@@ -179,51 +179,97 @@ abstract class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this->telephone;
     }
 
-    public function setTelephone(string $telephone): static
+    public function setTelephone(?string $telephone): static
     {
         $this->telephone = $telephone;
 
         return $this;
     }
 
-    public function getGenre(): ?string
+    public function getGenre(): ?Genre
     {
         return $this->genre;
     }
 
-    public function setGenre(string $genre): static
+    public function setGenre(?Genre $genre): static
     {
         $this->genre = $genre;
 
         return $this;
     }
 
-    public function getDateNaissance(): ?\DateTimeInterface
+    public function getDateNaissance(): ?\DateTimeImmutable
     {
         return $this->dateNaissance;
     }
 
-    public function setDateNaissance(\DateTimeInterface $dateNaissance): static
+    public function setDateNaissance(?\DateTimeImmutable $dateNaissance): static
     {
         $this->dateNaissance = $dateNaissance;
 
         return $this;
     }
 
-    public function getCreatedAt(): ?\DateTimeInterface
+    public function isActif(): bool
     {
-        return $this->createdAt;
+        return $this->actif;
     }
 
-    public function setCreatedAt(\DateTimeInterface $createdAt): static
+    public function setActif(bool $actif): static
     {
-        $this->createdAt = $createdAt;
+        $this->actif = $actif;
 
         return $this;
     }
 
-    public function getNomComplet(): string
+    public function isAdresseConfirmee(): bool
     {
-        return $this->prenom . ' ' . $this->nom;
+        return $this->adresseConfirmee;
+    }
+
+    public function setAdresseConfirmee(bool $adresseConfirmee): static
+    {
+        $this->adresseConfirmee = $adresseConfirmee;
+
+        return $this;
+    }
+
+    public function getCreatedAt(): \DateTimeImmutable
+    {
+        return $this->createdAt;
+    }
+
+    public function isEqualTo(UserInterface $user): bool
+    {
+        return $user instanceof self
+            && $user->actif
+            && $user->getUserIdentifier() === $this->getUserIdentifier()
+            && $user->getRoles() === $this->getRoles()
+            && \in_array($this->password, [$user->password, self::empreinteDeSession($user->password)], true);
+    }
+
+    public function __serialize(): array
+    {
+        return [
+            'id' => $this->id,
+            'email' => $this->email,
+            'roles' => $this->roles,
+            'password' => self::empreinteDeSession($this->password),
+            'actif' => $this->actif,
+        ];
+    }
+
+    public function __unserialize(array $data): void
+    {
+        $this->id = $data['id'];
+        $this->email = $data['email'];
+        $this->roles = $data['roles'];
+        $this->password = $data['password'];
+        $this->actif = $data['actif'];
+    }
+
+    private static function empreinteDeSession(?string $password): string
+    {
+        return hash('crc32c', (string) $password);
     }
 }

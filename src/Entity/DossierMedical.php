@@ -10,83 +10,55 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Entity(repositoryClass: DossierMedicalRepository::class)]
 class DossierMedical
 {
-    #[ORM\Id]
-    #[ORM\GeneratedValue]
-    #[ORM\Column]
-    private ?int $id = null;
+    use Identifiant;
 
-    #[ORM\OneToOne(inversedBy: 'dossierMedical', targetEntity: Patient::class)]
+    public const int DOCUMENTS_MAX = 20;
+
+    #[ORM\OneToOne(targetEntity: Patient::class)]
     #[ORM\JoinColumn(nullable: false)]
-    private ?Patient $patient = null;
+    private Patient $patient;
 
     #[ORM\Column]
-    private ?\DateTimeImmutable $dateCreation = null;
+    private \DateTimeImmutable $dateCreation;
 
-    /**
-     * @var Collection<int, Consultation>
-     */
-    #[ORM\OneToMany(mappedBy: 'dossierMedical', targetEntity: Consultation::class, cascade: ['persist', 'remove'])]
+    #[ORM\OneToMany(mappedBy: 'dossierMedical', targetEntity: Consultation::class)]
+    #[ORM\OrderBy(['date' => \SortDirection::Descending])]
     private Collection $consultations;
 
-    public function __construct()
+    #[ORM\OneToMany(mappedBy: 'dossierMedical', targetEntity: DocumentMedical::class)]
+    #[ORM\OrderBy(['id' => \SortDirection::Descending])]
+    private Collection $documents;
+
+    public function __construct(Patient $patient)
     {
+        $this->patient = $patient;
         $this->dateCreation = new \DateTimeImmutable();
         $this->consultations = new ArrayCollection();
+        $this->documents = new ArrayCollection();
     }
 
-    public function getId(): ?int
-    {
-        return $this->id;
-    }
-
-    public function getPatient(): ?Patient
+    public function getPatient(): Patient
     {
         return $this->patient;
     }
 
-    public function setPatient(Patient $patient): self
-    {
-        $this->patient = $patient;
-        return $this;
-    }
-
-    public function getDateCreation(): ?\DateTimeImmutable
+    public function getDateCreation(): \DateTimeImmutable
     {
         return $this->dateCreation;
     }
 
-    public function setDateCreation(\DateTimeImmutable $dateCreation): self
-    {
-        $this->dateCreation = $dateCreation;
-        return $this;
-    }
-
-    /**
-     * @return Collection<int, Consultation>
-     */
     public function getConsultations(): Collection
     {
         return $this->consultations;
     }
 
-    public function addConsultation(Consultation $consultation): self
+    public function getDocuments(): Collection
     {
-        if (!$this->consultations->contains($consultation)) {
-            $this->consultations->add($consultation);
-            $consultation->setDossierMedical($this);
-        }
-
-        return $this;
+        return $this->documents;
     }
 
-    public function removeConsultation(Consultation $consultation): self
+    public function estPlein(): bool
     {
-        if ($this->consultations->removeElement($consultation)) {
-            if ($consultation->getDossierMedical() === $this) {
-                $consultation->setDossierMedical(null);
-            }
-        }
-
-        return $this;
+        return $this->documents->count() >= self::DOCUMENTS_MAX;
     }
 }

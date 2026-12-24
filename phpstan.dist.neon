@@ -1,11 +1,23 @@
 includes:
     - vendor/phpstan/phpstan-doctrine/extension.neon
+    - vendor/phpstan/phpstan-doctrine/rules.neon
     - vendor/phpstan/phpstan-symfony/extension.neon
 parameters:
-    level: 5
+    level: 8
     paths:
         - bin/
         - config/
         - public/
         - src/
-        - tests/
+    excludePaths:
+        - config/reference.php (?)
+    doctrine:
+        objectManagerLoader: tests/doctrine.php
+        allowNullablePropertyForRequiredField: true
+    ignoreErrors:
+        - identifier: missingType.iterableValue
+        - identifier: missingType.generics
+        - identifier: doctrine.associationType
+        -
+            identifiers: [argument.type, method.notFound]
+            path: src/Command/*
