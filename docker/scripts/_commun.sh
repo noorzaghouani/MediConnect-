@@ -15,10 +15,6 @@ hote_docker() {
     fi
 }
 
-compose_staging() {
-    docker compose -f "$RACINE/docker-compose.staging.yml" -p mediconnect-staging "$@"
-}
-
 compose_production() {
     docker compose -f "$RACINE/docker-compose.yml" -p mediconnect- "$@"
 }

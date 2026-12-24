@@ -52,14 +52,6 @@ MediConnect is a web application for managing medical appointments. Patients fin
    php -S localhost:8000 -t public
    ```
 
-   On Windows, XAMPP can serve the site itself on <https://mediconnect.com>, on this computer only:
-
-   ```powershell
-   powershell -ExecutionPolicy Bypass -File xampp/installer.ps1
-   ```
-
-   The script asks for administrator rights, writes the name in the Windows `hosts` file, creates a local certificate, makes Windows trust it, turns on `intl` and adds the site to Apache. Restart Apache in the XAMPP panel, then your browser. To undo it, add `-Retirer`.
-
 To try the application with data, run `php bin/console app:create-demo-users`, which prints the generated passwords, then `php bin/console app:seed-disponibilites`. If you have forgotten the passwords of a local database, `php bin/console app:reset-passwords` lists its accounts and gives them all a new one. These three commands exist only in development.
 
 ## ✉️ Emails
@@ -99,8 +91,7 @@ MediConnect-/
 │   └── Validator/        # Password, phone number and diploma rules
 ├── templates/            # Pages (admin, medecin, patient…) and shared fragments (components)
 ├── tests/                # Unit, Integration, Functional
-├── var/                  # Cache, logs and uploaded diplomas (never committed)
-└── xampp/                # Local HTTPS address on Windows
+└── var/                  # Cache, logs and uploaded diplomas (never committed)
 ```
 
 ## ✅ Tests and checks
@@ -156,7 +147,7 @@ cd docker/jenkins && DOCKER_GID=$(stat -c %g /var/run/docker.sock) docker compos
 docker exec jenkins cat /var/jenkins_home/secrets/initialAdminPassword
 ```
 
-It answers on <http://localhost:8080>, on this machine only. Create a Pipeline job that reads the `Jenkinsfile` from Git: the project folder is mounted as `file:///depot`, so commit there and build the `main` branch. Nothing is pushed anywhere, and no credential is needed.
+It answers on <http://localhost:8080>, on this machine only. Create a Pipeline job, choose "Pipeline script from SCM", then Git, with the address of this repository, the branch `*/main` and the script path `Jenkinsfile`. The repository is public, so no credential is needed.
 
 To restore a version by hand:
 

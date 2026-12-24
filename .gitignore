@@ -1,7 +1,5 @@
-/.env
-/.env.local
-/.env.local.php
-/.env.*.local
+/.env*
+!/.env.example
 prod.env
 /config/secrets/prod/prod.decrypt.private.php
 /docker/certs/
@@ -23,6 +21,7 @@ prod.env
 /.snyk
 /.venv/
 /.vscode/
+/xampp/
 /phpstan.neon
 /phpunit.xml
 

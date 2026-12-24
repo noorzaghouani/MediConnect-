@@ -14,16 +14,14 @@ services:
     mem_limit: 2g
     pids_limit: 1000
     environment:
-      JAVA_OPTS: -XX:MaxRAMPercentage=50 -Dhudson.plugins.git.GitSCM.ALLOW_LOCAL_CHECKOUT=true
+      JAVA_OPTS: -XX:MaxRAMPercentage=50
       BACKUP_DIR: /var/jenkins_home/sauvegardes
-      STAGING_ADRESSE: 172.17.0.1
     extra_hosts: ["host.docker.internal:host-gateway"]
     ports:
       - "127.0.0.1:8080:8080"
     volumes:
       - jenkins_home:/var/jenkins_home
       - /var/run/docker.sock:/var/run/docker.sock
-      - ../..:/depot:ro
     logging:
       driver: json-file
       options:
