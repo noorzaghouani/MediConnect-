@@ -10,7 +10,7 @@ services:
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
     group_add: ["${DOCKER_GID:?numéro du groupe docker}"]
-    tmpfs: ["/tmp:size=512m"]
+    tmpfs: ["/tmp:size=3g"]
     mem_limit: 2g
     pids_limit: 1000
     environment:
