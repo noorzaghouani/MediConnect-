@@ -10,14 +10,22 @@ verifier_vault
 
 IMAGE_PRECEDENTE=""
 if EMPREINTE="$(docker inspect --format '{{.Image}}' "$CONTENEUR_APP" 2>/dev/null)"; then
-    docker tag "$EMPREINTE" mediconnect:precedente
-    IMAGE_PRECEDENTE="mediconnect:precedente"
+    if docker tag "$EMPREINTE" mediconnect:precedente 2>/dev/null; then
+        IMAGE_PRECEDENTE="mediconnect:precedente"
+    else
+        echo "⚠️  L'image en service n'est plus sur le disque : les conteneurs du site sont recréés."
+        if docker tag "$(docker inspect --format '{{.Config.Image}}' "$CONTENEUR_APP")" mediconnect:precedente 2>/dev/null; then
+            IMAGE_PRECEDENTE="mediconnect:precedente"
+        fi
+        compose_production rm --stop --force app rappels
+    fi
 fi
 
 echo "Déploiement de $IMAGE"
 docker image inspect "$IMAGE" >/dev/null 2>&1 || docker pull "$IMAGE"
 
 if mettre_en_production "$IMAGE"; then
+    docker tag "$IMAGE" mediconnect:en-service
     echo "✅ Production à jour : $IMAGE"
     exit 0
 fi
