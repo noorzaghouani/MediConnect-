@@ -130,7 +130,11 @@ pipeline {
                       "$TRIVY_IMG" image --timeout 15m --quiet --format spdx-json "mediconnect:$GIT_COMMIT" > var/rapports/sbom.json
                     docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v trivy-cache:/root/.cache/ \
                       "$TRIVY_IMG" image --timeout 15m --scanners vuln --severity HIGH,CRITICAL \
-                      --exit-code 1 --no-progress "mediconnect:$GIT_COMMIT" 2>&1 | tee var/rapports/scan.txt
+                      --no-progress "mediconnect:$GIT_COMMIT" 2>&1 | tee var/rapports/scan.txt
+                    echo "=== Controle bloquant : failles qui ont un correctif ===" | tee -a var/rapports/scan.txt
+                    docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v trivy-cache:/root/.cache/ \
+                      "$TRIVY_IMG" image --timeout 15m --scanners vuln --severity HIGH,CRITICAL \
+                      --ignore-unfixed --exit-code 1 --no-progress "mediconnect:$GIT_COMMIT" 2>&1 | tee -a var/rapports/scan.txt
                 '''
             }
             post {

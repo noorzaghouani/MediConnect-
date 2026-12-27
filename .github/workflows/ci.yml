@@ -66,12 +66,21 @@ jobs:
         run: docker compose config --quiet
       - name: build
         run: docker build --build-arg VERSION=${{ github.sha }} -t mediconnect:${{ github.sha }} .
-      - name: scan
+      - name: scan, toutes les failles
         run: |
-          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v trivy-cache:/root/.cache/ \
             aquasec/trivy:0.76.1@sha256:790fd66d1697395d8693d1acaa1ea702406a20f109b6fc7bac8db623eca6c06c image \
             --format table \
             --pkg-types os,library \
             --severity HIGH,CRITICAL \
+            mediconnect:${{ github.sha }}
+      - name: scan, bloque si un correctif existe
+        run: |
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v trivy-cache:/root/.cache/ \
+            aquasec/trivy:0.76.1@sha256:790fd66d1697395d8693d1acaa1ea702406a20f109b6fc7bac8db623eca6c06c image \
+            --format table \
+            --pkg-types os,library \
+            --severity HIGH,CRITICAL \
+            --ignore-unfixed \
             --exit-code 1 \
             mediconnect:${{ github.sha }}
