@@ -130,7 +130,7 @@ pipeline {
                       "$TRIVY_IMG" image --timeout 15m --quiet --format spdx-json "mediconnect:$GIT_COMMIT" > var/rapports/sbom.json
                     docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v trivy-cache:/root/.cache/ \
                       "$TRIVY_IMG" image --timeout 15m --scanners vuln --severity HIGH,CRITICAL \
-                      --exit-code 1 --ignore-unfixed --no-progress "mediconnect:$GIT_COMMIT" 2>&1 | tee var/rapports/scan.txt
+                      --exit-code 1 --no-progress "mediconnect:$GIT_COMMIT" 2>&1 | tee var/rapports/scan.txt
                 '''
             }
             post {
