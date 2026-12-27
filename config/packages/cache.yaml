@@ -1,5 +1,6 @@
 framework:
     cache:
+        directory: '%env(default:kernel.share_dir:APP_PARTAGE)%/pools/app'
         pools:
             cache.tentatives: ~
 

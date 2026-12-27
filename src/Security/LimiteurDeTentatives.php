@@ -20,7 +20,7 @@ final readonly class LimiteurDeTentatives
     public function __construct(
         #[Autowire(service: 'cache.tentatives')]
         private CacheItemPoolInterface $cache,
-        #[Autowire('%kernel.cache_dir%/tentatives.lock')]
+        #[Autowire('%env(default:kernel.share_dir:APP_PARTAGE)%/tentatives.lock')]
         private string $verrou,
         private ClockInterface $horloge,
     ) {
