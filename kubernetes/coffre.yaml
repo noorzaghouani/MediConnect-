@@ -1,0 +1,51 @@
+apiVersion: v1
+kind: Service
+metadata: {name: vault, namespace: mediconnect}
+spec:
+  selector: {app: vault}
+  ports: [{port: 8200}]
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata: {name: vault, namespace: mediconnect}
+spec:
+  serviceName: vault
+  replicas: 1
+  selector: {matchLabels: {app: vault}}
+  template:
+    metadata: {labels: {app: vault}}
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 100
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: vault
+          image: hashicorp/vault:2.2.3@sha256:df86384e9c87a4b5fdabfd7440a2f00ca5689cbc78742278d53900dec781bf0f
+          command: [vault]
+          args: [server, -config=/vault/config/serveur.hcl]
+          env: [{name: VAULT_ADDR, value: "http://127.0.0.1:8200"}]
+          ports: [{containerPort: 8200}]
+          readinessProbe:
+            exec: {command: [vault, status]}
+            periodSeconds: 5
+            timeoutSeconds: 5
+          resources:
+            requests: {cpu: 50m, memory: 128Mi}
+            limits: {cpu: "1", memory: 512Mi}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+          volumeMounts:
+            - {name: reglages, mountPath: /vault/config, readOnly: true}
+            - {name: donnees, mountPath: /vault/file}
+            - {name: tmp, mountPath: /tmp}
+      volumes:
+        - {name: reglages, configMap: {name: vault}}
+        - {name: donnees, persistentVolumeClaim: {claimName: vault}}
+        - {name: tmp, emptyDir: {medium: Memory, sizeLimit: 16Mi}}

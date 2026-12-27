@@ -1,0 +1,330 @@
+apiVersion: v1
+kind: List
+items:
+  - apiVersion: v1
+    kind: Service
+    metadata: {name: database, namespace: mediconnect}
+    spec:
+      selector: {app: database}
+      ports: [{port: 3306}]
+
+  - apiVersion: apps/v1
+    kind: StatefulSet
+    metadata: {name: database, namespace: mediconnect}
+    spec:
+      serviceName: database
+      replicas: 1
+      selector: {matchLabels: {app: database}}
+      template:
+        metadata: {labels: {app: database}}
+        spec:
+          automountServiceAccountToken: false
+          enableServiceLinks: false
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 999
+            runAsGroup: 999
+            fsGroup: 999
+            seccompProfile: {type: RuntimeDefault}
+          initContainers:
+            - &secrets
+              name: secrets
+              image: hashicorp/vault:2.2.3@sha256:df86384e9c87a4b5fdabfd7440a2f00ca5689cbc78742278d53900dec781bf0f
+              restartPolicy: Always
+              command: [vault]
+              args: [agent, -config=/vault/config/agent.hcl]
+              startupProbe:
+                exec:
+                  command: [sh, -c, "cd /run/secrets && test -s app/app.json && test -s base/APP_DB_PASSWORD && test -s base/MYSQL_ROOT_PASSWORD"]
+                periodSeconds: 2
+                timeoutSeconds: 5
+                failureThreshold: 150
+              resources:
+                requests: {cpu: 10m, memory: 32Mi}
+                limits: {cpu: 500m, memory: 256Mi}
+              securityContext:
+                runAsUser: 100
+                runAsGroup: 1000
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities: {drop: [ALL]}
+              volumeMounts:
+                - {name: reglages-vault, mountPath: /vault/config, readOnly: true}
+                - {name: acces-vault, mountPath: /vault/acces, readOnly: true}
+                - {name: secrets-app, mountPath: /run/secrets/app}
+                - {name: secrets-base, mountPath: /run/secrets/base}
+                - {name: tmp-secrets, mountPath: /tmp}
+          containers:
+            - name: database
+              image: mariadb:11.4@sha256:a106fece95d9c406df814614fb6c7922df0687a04b38810c794223e12758eca0
+              env:
+                - {name: MARIADB_DATABASE, value: mediconnect}
+                - {name: MARIADB_ROOT_HOST, value: localhost}
+                - {name: MARIADB_ROOT_PASSWORD_FILE, value: /run/secrets/base/MYSQL_ROOT_PASSWORD}
+                - {name: MARIADB_AUTO_UPGRADE, value: "1"}
+              ports: [{containerPort: 3306}]
+              startupProbe:
+                exec: {command: [healthcheck.sh, --connect, --innodb_initialized]}
+                periodSeconds: 5
+                timeoutSeconds: 5
+                failureThreshold: 60
+              readinessProbe:
+                exec: {command: [healthcheck.sh, --connect, --innodb_initialized]}
+                periodSeconds: 10
+                timeoutSeconds: 5
+              resources:
+                requests: {cpu: 100m, memory: 256Mi}
+                limits: {cpu: "1", memory: 768Mi}
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities: {drop: [ALL]}
+              volumeMounts:
+                - {name: donnees, mountPath: /var/lib/mysql}
+                - {name: secrets-base, mountPath: /run/secrets/base, readOnly: true}
+                - {name: creation, mountPath: /docker-entrypoint-initdb.d, readOnly: true}
+                - {name: tmp, mountPath: /tmp}
+                - {name: socket, mountPath: /run/mysqld}
+          volumes:
+            - {name: donnees, persistentVolumeClaim: {claimName: base}}
+            - {name: creation, configMap: {name: base}}
+            - {name: tmp, emptyDir: {medium: Memory, sizeLimit: 128Mi}}
+            - {name: socket, emptyDir: {medium: Memory, sizeLimit: 1Mi}}
+            - &reglages-vault {name: reglages-vault, configMap: {name: vault}}
+            - &acces-vault {name: acces-vault, secret: {secretName: vault-acces, defaultMode: 0440}}
+            - &secrets-app {name: secrets-app, emptyDir: {medium: Memory, sizeLimit: 1Mi}}
+            - &secrets-base {name: secrets-base, emptyDir: {medium: Memory, sizeLimit: 1Mi}}
+            - &tmp-secrets {name: tmp-secrets, emptyDir: {medium: Memory, sizeLimit: 1Mi}}
+
+  - apiVersion: v1
+    kind: ConfigMap
+    metadata: {name: sessions, namespace: mediconnect}
+    data:
+      partage.ini: "session.save_path = /var/www/html/var/partage\n"
+
+  - apiVersion: v1
+    kind: Service
+    metadata: {name: app, namespace: mediconnect}
+    spec:
+      selector: {app: site}
+      ports: [{port: 8080}]
+
+  - apiVersion: apps/v1
+    kind: Deployment
+    metadata: {name: site, namespace: mediconnect}
+    spec:
+      replicas: 2
+      minReadySeconds: 5
+      strategy:
+        type: RollingUpdate
+        rollingUpdate: {maxUnavailable: 0, maxSurge: 1}
+      selector: {matchLabels: {app: site}}
+      template:
+        metadata: {labels: {app: site}}
+        spec:
+          automountServiceAccountToken: false
+          enableServiceLinks: false
+          securityContext: &www
+            runAsNonRoot: true
+            runAsUser: 33
+            runAsGroup: 33
+            fsGroup: 33
+            seccompProfile: {type: RuntimeDefault}
+          initContainers: [*secrets]
+          containers:
+            - name: site
+              image: mediconnect:local
+              imagePullPolicy: Never
+              env:
+                - &base-de-donnees {name: DATABASE_URL, value: "mysql://mediconnect_app:%env(APP_DB_PASSWORD)%@database:3306/mediconnect?serverVersion=11.4.14-MariaDB&charset=utf8mb4"}
+                - &adresse {name: DEFAULT_URI, value: "https://mediconnect.com"}
+                - &porte-de-confiance {name: SYMFONY_TRUSTED_PROXIES, value: private_ranges}
+                - {name: APP_PARTAGE, value: /var/www/html/var/partage}
+              ports: [{containerPort: 8080}]
+              startupProbe:
+                exec: {command: [curl, --fail, --silent, --output, /dev/null, "http://127.0.0.1:8080/health"]}
+                periodSeconds: 3
+                timeoutSeconds: 5
+                failureThreshold: 100
+              readinessProbe:
+                exec: {command: [curl, --fail, --silent, --output, /dev/null, "http://127.0.0.1:8080/health"]}
+                periodSeconds: 5
+                timeoutSeconds: 5
+              livenessProbe:
+                exec: {command: [curl, --silent, --output, /dev/null, "http://127.0.0.1:8080/health"]}
+                periodSeconds: 10
+                timeoutSeconds: 5
+                failureThreshold: 6
+              lifecycle:
+                preStop:
+                  exec: {command: [sleep, "5"]}
+              resources:
+                requests: {cpu: 50m, memory: 128Mi}
+                limits: {cpu: "1", memory: 768Mi}
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities: {drop: [ALL]}
+              volumeMounts:
+                - {name: secrets-app, mountPath: /run/secrets/app, readOnly: true}
+                - {name: documents, mountPath: /var/www/html/var/uploads}
+                - {name: partage, mountPath: /var/www/html/var/partage}
+                - {name: sessions, mountPath: /etc/php/8.4/apache2/conf.d/99-partage.ini, subPath: partage.ini, readOnly: true}
+                - {name: tmp, mountPath: /tmp}
+          volumes:
+            - {name: documents, persistentVolumeClaim: {claimName: documents}}
+            - {name: partage, persistentVolumeClaim: {claimName: partage}}
+            - {name: sessions, configMap: {name: sessions}}
+            - {name: tmp, emptyDir: {medium: Memory, sizeLimit: 128Mi}}
+            - *reglages-vault
+            - *acces-vault
+            - *secrets-app
+            - *secrets-base
+            - *tmp-secrets
+
+  - apiVersion: batch/v1
+    kind: CronJob
+    metadata: {name: rappels, namespace: mediconnect}
+    spec:
+      schedule: "*/15 * * * *"
+      concurrencyPolicy: Forbid
+      successfulJobsHistoryLimit: 1
+      failedJobsHistoryLimit: 1
+      jobTemplate:
+        spec:
+          backoffLimit: 1
+          activeDeadlineSeconds: 600
+          template:
+            metadata: {labels: {app: rappels}}
+            spec:
+              restartPolicy: Never
+              automountServiceAccountToken: false
+              enableServiceLinks: false
+              securityContext: *www
+              initContainers: [*secrets]
+              containers:
+                - name: rappels
+                  image: mediconnect:local
+                  imagePullPolicy: Never
+                  args: [php, bin/console, app:envoyer-rappels, --no-interaction]
+                  env: [*base-de-donnees, *adresse, *porte-de-confiance]
+                  resources:
+                    requests: {cpu: 20m, memory: 64Mi}
+                    limits: {cpu: 500m, memory: 256Mi}
+                  securityContext:
+                    allowPrivilegeEscalation: false
+                    readOnlyRootFilesystem: true
+                    capabilities: {drop: [ALL]}
+                  volumeMounts:
+                    - {name: secrets-app, mountPath: /run/secrets/app, readOnly: true}
+                    - {name: tmp, mountPath: /tmp}
+              volumes:
+                - {name: tmp, emptyDir: {medium: Memory, sizeLimit: 128Mi}}
+                - *reglages-vault
+                - *acces-vault
+                - *secrets-app
+                - *secrets-base
+                - *tmp-secrets
+
+  - apiVersion: v1
+    kind: Service
+    metadata: {name: porte, namespace: mediconnect}
+    spec:
+      type: NodePort
+      externalTrafficPolicy: Local
+      selector: {app: porte}
+      ports:
+        - {name: http, port: 80, targetPort: 8080, nodePort: 30080}
+        - {name: https, port: 443, targetPort: 8443, nodePort: 30443}
+
+  - apiVersion: apps/v1
+    kind: Deployment
+    metadata: {name: porte, namespace: mediconnect}
+    spec:
+      replicas: 1
+      selector: {matchLabels: {app: porte}}
+      template:
+        metadata: {labels: {app: porte}}
+        spec:
+          automountServiceAccountToken: false
+          enableServiceLinks: false
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 101
+            runAsGroup: 101
+            fsGroup: 101
+            seccompProfile: {type: RuntimeDefault}
+          containers:
+            - name: porte
+              image: nginxinc/nginx-unprivileged:1.30-alpine@sha256:f5116ed4606f3eb015dd4a8e28cb9b351476dc0ad4bc6e9f93b19cec130cdf03
+              env:
+                - {name: DOMAINE, value: mediconnect.com}
+                - {name: NGINX_ENTRYPOINT_LOCAL_RESOLVERS, value: "1"}
+              ports: [{containerPort: 8080}, {containerPort: 8443}]
+              readinessProbe:
+                exec: {command: [wget, -q, -O, /dev/null, "http://127.0.0.1:8080/sante"]}
+                periodSeconds: 10
+                timeoutSeconds: 5
+              resources:
+                requests: {cpu: 10m, memory: 32Mi}
+                limits: {cpu: "1", memory: 128Mi}
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities: {drop: [ALL]}
+              volumeMounts:
+                - {name: modele, mountPath: /etc/nginx/templates, readOnly: true}
+                - {name: certificat, mountPath: /etc/nginx/certs, readOnly: true}
+                - {name: reglages, mountPath: /etc/nginx/conf.d}
+                - {name: tmp, mountPath: /tmp}
+          volumes:
+            - {name: modele, configMap: {name: porte}}
+            - {name: certificat, secret: {secretName: certificat, defaultMode: 0440}}
+            - {name: reglages, emptyDir: {medium: Memory, sizeLimit: 1Mi}}
+            - {name: tmp, emptyDir: {medium: Memory, sizeLimit: 128Mi}}
+
+  - apiVersion: v1
+    kind: Service
+    metadata: {name: boite-essai, namespace: mediconnect}
+    spec:
+      selector: {app: boite-essai}
+      ports: [{port: 1025}]
+
+  - apiVersion: v1
+    kind: Service
+    metadata: {name: boite-essai-page, namespace: mediconnect}
+    spec:
+      type: NodePort
+      selector: {app: boite-essai}
+      ports: [{port: 8025, nodePort: 30025}]
+
+  - apiVersion: apps/v1
+    kind: Deployment
+    metadata: {name: boite-essai, namespace: mediconnect}
+    spec:
+      replicas: 1
+      selector: {matchLabels: {app: boite-essai}}
+      template:
+        metadata: {labels: {app: boite-essai}}
+        spec:
+          automountServiceAccountToken: false
+          enableServiceLinks: false
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65534
+            runAsGroup: 65534
+            seccompProfile: {type: RuntimeDefault}
+          containers:
+            - name: boite-essai
+              image: axllent/mailpit:v1.35.1@sha256:1f1a10999bb1ff72519f4d2693b1e08d878dd90f3beeb6abb5ecf1889f960721
+              ports: [{containerPort: 1025}, {containerPort: 8025}]
+              resources:
+                requests: {cpu: 10m, memory: 32Mi}
+                limits: {cpu: 500m, memory: 128Mi}
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities: {drop: [ALL]}
+              volumeMounts: [{name: tmp, mountPath: /tmp}]
+          volumes:
+            - {name: tmp, emptyDir: {medium: Memory, sizeLimit: 64Mi}}

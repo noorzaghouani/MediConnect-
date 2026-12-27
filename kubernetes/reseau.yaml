@@ -1,0 +1,51 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: rien-par-defaut, namespace: mediconnect}
+spec:
+  podSelector: {}
+  policyTypes: [Ingress]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: vault, namespace: mediconnect}
+spec:
+  podSelector: {matchLabels: {app: vault}}
+  ingress:
+    - from: [{podSelector: {matchExpressions: [{key: app, operator: In, values: [site, rappels, database]}]}}]
+      ports: [{port: 8200}]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: database, namespace: mediconnect}
+spec:
+  podSelector: {matchLabels: {app: database}}
+  ingress:
+    - from: [{podSelector: {matchExpressions: [{key: app, operator: In, values: [site, rappels]}]}}]
+      ports: [{port: 3306}]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: site, namespace: mediconnect}
+spec:
+  podSelector: {matchLabels: {app: site}}
+  ingress:
+    - from: [{podSelector: {matchLabels: {app: porte}}}]
+      ports: [{port: 8080}]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: porte, namespace: mediconnect}
+spec:
+  podSelector: {matchLabels: {app: porte}}
+  ingress:
+    - ports: [{port: 8080}, {port: 8443}]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: boite-essai, namespace: mediconnect}
+spec:
+  podSelector: {matchLabels: {app: boite-essai}}
+  ingress:
+    - from: [{podSelector: {matchExpressions: [{key: app, operator: In, values: [site, rappels]}]}}]
+      ports: [{port: 1025}]
+    - ports: [{port: 8025}]
