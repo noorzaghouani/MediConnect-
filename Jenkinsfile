@@ -168,17 +168,4 @@ pipeline {
             }
         }
     }
-
-    post {
-        always {
-            sh '''
-                set +e
-                docker image rm --force "mediconnect-ci:$GIT_COMMIT"
-                docker image ls --format '{{.Repository}}:{{.Tag}}' mediconnect | grep -E ':[0-9a-f]{40}$' | tail -n +4 | xargs -r docker image rm
-                docker image prune --force --filter until=168h
-                docker builder prune --force --filter until=168h
-                true
-            '''
-        }
-    }
 }
