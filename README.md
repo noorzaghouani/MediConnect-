@@ -138,7 +138,7 @@ MariaDB reads its passwords only when the database is created. To change one lat
 
 ## 📦 Deployment
 
-The `Jenkinsfile` has seven stages, run one after the other: checkout, security (Gitleaks, Composer audit, Semgrep), test (PHPUnit), build, scan (Trivy and SBOM), deploy and dast (an OWASP ZAP baseline on the deployed site). Deploy backs up the database and the files first. If the new version does not respond, or if ZAP finds a blocking alert, the previous image and the database are restored automatically. Semgrep skips `docker/jenkins/`, as Jenkins needs the Docker socket to build images.
+The `Jenkinsfile` has seven stages, run one after the other: checkout, security (Gitleaks, Composer audit and Semgrep, together), test (PHPUnit), build, scan (Trivy and SBOM), deploy and dast (an OWASP ZAP baseline on the deployed site). Jenkins looks for a new commit every five minutes and starts by itself. Each stage keeps its report in the artifacts, and the test results have their own tab. The first run of the day installs the latest Debian fixes in the image. Deploy backs up the database and the files first. If the new version does not respond, or if ZAP finds a blocking alert, the previous image and the database are restored automatically. Semgrep skips `docker/jenkins/`, as Jenkins needs the Docker socket to build images.
 
 Production is installed once with `docker/installer.sh`; its passwords stay in Vault, on the server. Jenkins runs next to it:
 
@@ -147,7 +147,13 @@ cd docker/jenkins && DOCKER_GID=$(stat -c %g /var/run/docker.sock) docker compos
 docker exec jenkins cat /var/jenkins_home/secrets/initialAdminPassword
 ```
 
-It answers on <http://localhost:8080>, on this machine only. Create a Pipeline job, choose "Pipeline script from SCM", then Git, with the address of this repository, the branch `*/main` and the script path `Jenkinsfile`. The repository is public, so no credential is needed.
+It answers on <http://localhost:8080>, on this machine only. Create a Pipeline job, choose "Pipeline script from SCM", then Git, with the address of this repository, the branch `*/main` and the script path `Jenkinsfile`. The repository is public, so no credential is needed. Click "Build Now" the first time: after that, Jenkins follows the branch by itself.
+
+To prove the automatic rollback, this script deploys a broken version on purpose and checks that the previous one comes back with its data. The site is down for about four minutes:
+
+```bash
+docker exec jenkins sh -c 'bash /var/jenkins_home/workspace/*/docker/scripts/cd-essai-retour.sh'
+```
 
 To restore a version by hand:
 

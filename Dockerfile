@@ -1,6 +1,8 @@
 FROM debian:trixie-slim@sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a639b502e123d48979 AS base
 
+ARG JOUR=inconnu
 RUN set -eux; \
+    echo "Mises à jour de Debian : $JOUR"; \
     apt-get update; \
     apt-get upgrade -y; \
     apt-get install -y --no-install-recommends \
