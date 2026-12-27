@@ -25,7 +25,6 @@ pipeline {
     environment {
         DOMAINE      = 'mediconnect.com'
         GITLEAKS_IMG = 'zricethezav/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f'
-        COMPOSER_IMG = 'composer:2.11@sha256:e9b7acaf51666397cca0df2e570b7e1bf01a3bb8154737244025b6e215baaa0e'
         SEMGREP_IMG  = 'semgrep/semgrep:1.182.0@sha256:4a34048c04fef049f71665047f074cffb00cc3d89482f965a5cd151d589237af'
         TRIVY_IMG    = 'aquasec/trivy:0.76.1@sha256:790fd66d1697395d8693d1acaa1ea702406a20f109b6fc7bac8db623eca6c06c'
         ZAP_IMG      = 'zaproxy/zap-stable:2.17.0@sha256:9624669db72f54d86c4b46a7064518bd9bf79d8c61a4c31befa9923489f328af'
@@ -66,7 +65,12 @@ pipeline {
 
                 stage('sca') {
                     steps {
-                        outil(env.COMPOSER_IMG, 'composer audit --locked --no-dev --abandoned=report', 'var/rapports/sca.txt')
+                        sh '''#!/bin/bash -ex
+                            set -o pipefail
+                            docker run --rm -v trivy-cache:/root/.cache/ \
+                              --mount "type=volume,src=jenkins_home,dst=$WORKSPACE,volume-subpath=${WORKSPACE#/var/jenkins_home/},readonly" \
+                              "$TRIVY_IMG" fs --timeout 15m --scanners vuln --exit-code 1 --no-progress "$WORKSPACE/composer.lock" 2>&1 | tee var/rapports/sca.txt
+                        '''
                     }
                     post {
                         always {
