@@ -41,11 +41,17 @@ final class CompteServiceTest extends IntegrationTestCase
         self::assertTrue(self::relire($medecin)->isActif());
     }
 
-    public function testUnAdministrateurNeSeDesactivePas(): void
+    public function testIlResteToujoursUnAdministrateurActif(): void
     {
-        $this->expectException(RegleMetierException::class);
+        $dernier = $this->fabrique->administrateur();
+        $autre = $this->fabrique->administrateur();
+        $comptes = self::service(CompteService::class);
 
-        self::service(CompteService::class)->desactiver($this->fabrique->administrateur());
+        $comptes->desactiver($autre);
+        self::assertFalse($autre->isActif());
+
+        $this->expectException(RegleMetierException::class);
+        $comptes->desactiver($dernier);
     }
 
     public function testSeuleUneDemandeEnAttenteSeSupprime(): void

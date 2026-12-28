@@ -11,21 +11,21 @@ use PHPUnit\Framework\Attributes\TestDox;
 #[TestDox('Suivi des patients')]
 final class SuiviServiceTest extends IntegrationTestCase
 {
-    #[TestDox('La consultation à saisir est celle du prochain rendez-vous, à défaut celle du dernier passé')]
+    #[TestDox('La consultation à saisir est celle du dernier rendez-vous commencé, jamais celle d’un rendez-vous à venir')]
     public function testRendezVousAConsulter(): void
     {
         $medecin = $this->fabrique->medecin();
         [$oublie, $regulier, $termine] = [$this->fabrique->patient(), $this->fabrique->patient(), $this->fabrique->patient()];
         $this->fabrique->rendezVous($oublie, $medecin, '-9 days 10:00', StatutRendezVous::Confirme);
         $dernier = $this->fabrique->rendezVous($oublie, $medecin, '-2 days 10:00', StatutRendezVous::Confirme);
-        $this->fabrique->rendezVous($regulier, $medecin, '-3 days 10:00', StatutRendezVous::Confirme);
-        $prochain = $this->fabrique->rendezVous($regulier, $medecin, '+1 day 10:00', StatutRendezVous::Confirme);
+        $commence = $this->fabrique->rendezVous($regulier, $medecin, '-1 minute', StatutRendezVous::Confirme);
         $this->fabrique->rendezVous($regulier, $medecin, '+5 days 10:00', StatutRendezVous::Confirme);
         $this->fabrique->rendezVous($termine, $medecin, 'yesterday 10:00', StatutRendezVous::Termine);
-        $this->fabrique->rendezVous($termine, $this->fabrique->medecin(), 'tomorrow 10:00', StatutRendezVous::Confirme);
+        $this->fabrique->rendezVous($termine, $medecin, 'tomorrow 10:00', StatutRendezVous::Confirme);
+        $this->fabrique->rendezVous($termine, $this->fabrique->medecin(), 'yesterday 11:00', StatutRendezVous::Confirme);
 
         self::assertSame(
-            [$oublie->getId() => $dernier, $regulier->getId() => $prochain],
+            [$oublie->getId() => $dernier, $regulier->getId() => $commence],
             self::service(SuiviService::class)->aConsulter($medecin, [$oublie, $regulier, $termine]),
         );
         self::assertSame([], self::service(SuiviService::class)->aConsulter($medecin, []));

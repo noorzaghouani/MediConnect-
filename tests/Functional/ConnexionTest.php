@@ -6,6 +6,8 @@ use App\Entity\Patient;
 use App\Entity\User;
 use App\Tests\Support\Fabrique;
 use PHPUnit\Framework\Attributes\TestDox;
+use PHPUnit\Framework\Attributes\TestWith;
+use Symfony\Component\HttpFoundation\Session\Storage\MetadataBag;
 
 #[TestDox('Connexion et déconnexion')]
 final class ConnexionTest extends ParcoursTestCase
@@ -27,7 +29,7 @@ final class ConnexionTest extends ParcoursTestCase
             self::assertResponseRedirects($espace);
             $this->navigateur->followRedirect();
             self::assertResponseIsSuccessful();
-            $this->navigateur->request('GET', '/logout');
+            $this->cliquer('/logout');
             self::assertResponseRedirects();
             self::assertResponseHeaderSame('Clear-Site-Data', '"cache"');
         }
@@ -105,6 +107,55 @@ final class ConnexionTest extends ParcoursTestCase
         $this->navigateur->followRedirect();
 
         self::assertSelectorTextContains('.alert-danger', 'Trop de tentatives de connexion');
+    }
+
+    #[TestDox('Un compte attaqué depuis plusieurs réseaux demande un code par email, même avec le bon mot de passe')]
+    public function testCompteVise(): void
+    {
+        $patient = $this->fabrique->patient();
+        for ($essai = 0; $essai < 20; ++$essai) {
+            $this->navigateur->setServerParameter('REMOTE_ADDR', '203.0.113.'.intdiv($essai, 4));
+            $this->seConnecter($patient, 'mauvais');
+        }
+
+        $this->navigateur->setServerParameter('REMOTE_ADDR', '198.51.100.1');
+        $this->seConnecter($patient);
+        self::assertResponseRedirects('/login/code');
+        $code = $this->codeEnvoyeA((string) $patient->getEmail());
+        $this->navigateur->followRedirect();
+        $this->envoyer('Valider', ['code' => ['code' => $code]]);
+        self::assertResponseRedirects('/patient/dashboard');
+    }
+
+    #[TestDox('Une session se ferme après 30 minutes sans activité, ou 12 heures après la connexion')]
+    #[TestWith([MetadataBag::UPDATED, '-29 minutes', true], 'inactive depuis 29 minutes')]
+    #[TestWith([MetadataBag::UPDATED, '-31 minutes', false], 'inactive depuis 31 minutes')]
+    #[TestWith([MetadataBag::CREATED, '-11 hours', true], 'ouverte depuis 11 heures')]
+    #[TestWith([MetadataBag::CREATED, '-13 hours', false], 'ouverte depuis 13 heures')]
+    public function testFinDeLaSession(string $date, string $moment, bool $ouverte): void
+    {
+        $this->ouvrir('/patient/dashboard', $this->fabrique->patient());
+        $deconnexion = $this->navigateur->getCrawler()->filter('form[action="/logout"]')->form();
+        $fichier = \sprintf(
+            '%s/sessions/%s.mocksess',
+            self::getContainer()->getParameter('kernel.cache_dir'),
+            $this->navigateur->getCookieJar()->get('MOCKSESSID')?->getValue(),
+        );
+        $session = unserialize((string) file_get_contents($fichier));
+        $session['_sf2_meta'][$date] = strtotime($moment);
+        file_put_contents($fichier, serialize($session));
+
+        $this->navigateur->request('GET', '/patient/dashboard');
+        if ($ouverte) {
+            self::assertResponseIsSuccessful();
+
+            return;
+        }
+        self::assertResponseRedirects('/login');
+        $this->navigateur->submit($deconnexion);
+        $this->navigateur->followRedirects();
+        $this->navigateur->followRedirect();
+        self::assertSelectorTextContains('.alert-danger', 'Votre session a expiré.');
     }
 
     public function testUnCompteDesactiveNeSeConnectePas(): void

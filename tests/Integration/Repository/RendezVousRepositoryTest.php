@@ -43,4 +43,15 @@ final class RendezVousRepositoryTest extends IntegrationTestCase
         self::assertSame([], $repository->idsSuivis($patients, $this->fabrique->medecin()), 'Un autre médecin n’a aucun lien.');
         self::assertSame([], $repository->idsSuivis([], $medecin));
     }
+
+    public function testLeSuiviSArreteDeuxAnsApresLeDernierRendezVous(): void
+    {
+        $medecin = $this->fabrique->medecin();
+        foreach (['-23 months' => true, '-25 months' => false] as $date => $suivi) {
+            $patient = $this->fabrique->patient();
+            $this->fabrique->rendezVous($patient, $medecin, $date, StatutRendezVous::Termine);
+
+            self::assertSame($suivi, self::service(RendezVousRepository::class)->estSuivi($patient, $medecin), $date);
+        }
+    }
 }

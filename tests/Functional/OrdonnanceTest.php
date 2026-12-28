@@ -69,6 +69,14 @@ final class OrdonnanceTest extends ParcoursTestCase
         self::assertSame(0, self::compter(Ordonnance::class));
     }
 
+    public function testUneLigneSansNumeroEstIgnoreeSansErreur(): void
+    {
+        $this->prescrire($this->patient, ['0' => self::ligne(''), 'abc' => self::ligne('Paracétamol 500mg')]);
+
+        $this->assertSaisieRefusee('Le médicament est obligatoire.');
+        self::assertSelectorCount(1, '[data-lignes] input[name$="[medicament]"]');
+    }
+
     public function testModifierNeChangeQueLesMedicaments(): void
     {
         $ordonnance = $this->fabrique->ordonnance($this->patient, $this->medecin);

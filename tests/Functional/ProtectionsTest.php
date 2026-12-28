@@ -5,6 +5,7 @@ namespace App\Tests\Functional;
 use App\Entity\DocumentMedical;
 use App\Entity\Ordonnance;
 use App\Enum\StatutRendezVous;
+use App\Security\EspacePersonnel;
 use PHPUnit\Framework\Attributes\BackupGlobals;
 use PHPUnit\Framework\Attributes\TestDox;
 use PHPUnit\Framework\Attributes\TestWith;
@@ -48,6 +49,7 @@ final class ProtectionsTest extends ParcoursTestCase
             [$administrateur, "/admin/medecin/{$candidat->getId()}/refuser"],
             [$administrateur, "/admin/compte/{$patient->getId()}/desactiver"],
             [$administrateur, "/admin/compte/{$patient->getId()}/reactiver"],
+            [$patient, '/logout'],
         ];
         $adressesPost = array_filter(
             iterator_to_array(self::service(RouterInterface::class)->getRouteCollection()),
@@ -56,7 +58,7 @@ final class ProtectionsTest extends ParcoursTestCase
         self::assertSameSize($adressesPost, $actions, 'Toute nouvelle action doit être ajoutée à cette liste.');
 
         foreach ($actions as [$compte, $adresse]) {
-            $this->ouvrir('/'.explode('/', $adresse)[1].'/dashboard', $compte);
+            $this->ouvrir(self::service(EspacePersonnel::class)->urlDe($compte), $compte);
             $this->navigateur->request('POST', $adresse, ['_token' => 'faux']);
             $this->assertMessage('Token de sécurité invalide.', 'danger');
         }
@@ -106,6 +108,14 @@ final class ProtectionsTest extends ParcoursTestCase
         $politique = (string) $this->navigateur->getResponse()->headers->get('Content-Security-Policy');
         self::assertStringContainsString("script-src 'self';", $politique);
         self::assertStringNotContainsString('unsafe', $politique);
+    }
+
+    #[TestDox('Le navigateur ne garde aucune copie des pages d’un compte connecté')]
+    public function testPagesNonGardees(): void
+    {
+        $this->ouvrir('/patient/mon-dossier-medical', $this->fabrique->patient());
+
+        self::assertTrue($this->navigateur->getResponse()->headers->hasCacheControlDirective('no-store'));
     }
 
     #[TestDox('Aucune page ne contient de code en ligne ni de script d’un autre site')]

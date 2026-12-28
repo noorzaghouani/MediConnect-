@@ -107,14 +107,14 @@ final class AdministrationTest extends ParcoursTestCase
         self::assertSelectorTextContains('.consultation-card', 'Dr. Prenom Benali');
     }
 
-    public function testUnAdministrateurNePeutPasEtreDesactive(): void
+    public function testLeDernierAdministrateurNePeutPasEtreDesactive(): void
     {
         $patient = $this->fabrique->patient();
 
         $this->ouvrir('/admin/patients', $this->administrateur);
         $this->detourner("/admin/compte/{$patient->getId()}/desactiver", "/admin/compte/{$this->administrateur->getId()}/desactiver");
 
-        $this->assertMessage('Un compte administrateur ne peut pas être désactivé.', 'danger');
+        $this->assertMessage('Le dernier administrateur actif ne peut pas être désactivé.', 'danger');
         self::assertTrue(self::relire($this->administrateur)->isActif());
     }
 

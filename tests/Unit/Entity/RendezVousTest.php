@@ -45,7 +45,7 @@ final class RendezVousTest extends TestCase
 
     public function testLaConsultationTermineLeRendezVousConfirme(): void
     {
-        $rendezVous = $this->rendezVous('tomorrow 10:00', StatutRendezVous::Confirme);
+        $rendezVous = $this->rendezVous('-5 minutes', StatutRendezVous::Confirme);
         $consultation = new Consultation(new DossierMedical($rendezVous->getPatient()), $rendezVous->getMedecin());
 
         $rendezVous->terminer($consultation);
@@ -80,11 +80,31 @@ final class RendezVousTest extends TestCase
         }
     }
 
-    public function testUneDemandeNonConfirmeeNePeutPasEtreConsultee(): void
+    #[TestDox('La consultation se saisit pour un rendez-vous confirmé, à partir de son heure')]
+    public function testMomentDeLaConsultation(): void
     {
         foreach ([StatutRendezVous::EnAttente, StatutRendezVous::Annule, StatutRendezVous::Termine] as $statut) {
-            self::assertFalse($this->rendezVous('tomorrow 10:00', $statut)->peutEtreConsulte(), $statut->value);
+            self::assertFalse($this->rendezVous('-5 minutes', $statut)->peutEtreConsulte(), $statut->value);
         }
+        self::assertFalse($this->rendezVous('+5 minutes', StatutRendezVous::Confirme)->peutEtreConsulte());
+        self::assertTrue($this->rendezVous('-5 minutes', StatutRendezVous::Confirme)->peutEtreConsulte());
+    }
+
+    public static function creneauxVoisins(): iterable
+    {
+        yield 'à la même heure' => ['tomorrow 10:00', true];
+        yield 'commencé avant la fin' => ['tomorrow 10:10', true];
+        yield 'fini après le début' => ['tomorrow 09:50', true];
+        yield 'juste avant' => ['tomorrow 09:40', false];
+        yield 'juste après' => ['tomorrow 10:20', false];
+    }
+
+    #[DataProvider('creneauxVoisins')]
+    public function testHeureOccupee(string $debut, bool $occupee): void
+    {
+        $rendezVous = $this->rendezVous('tomorrow 10:00', StatutRendezVous::Confirme);
+
+        self::assertSame($occupee, $rendezVous->occupe($this->creneau($debut)));
     }
 
     private function creneau(string $debut): Disponibilite

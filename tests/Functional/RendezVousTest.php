@@ -30,7 +30,16 @@ final class RendezVousTest extends ParcoursTestCase
         $this->cliquer("/medecin/confirm/{$rendezVous->getId()}");
         $this->assertMessage('Rendez-vous confirmé avec succès.');
         self::assertSelectorExists("a[href^='/medecin/dossier/{$patient->getId()}']");
+        self::assertSelectorNotExists("a[href^='/medecin/consultation/']", 'La consultation attend l’heure du rendez-vous.');
 
+        $this->navigateur->request('GET', "/medecin/consultation/new/{$rendezVous->getId()}");
+        $this->assertMessage('à partir de son heure', 'danger');
+        self::entityManager()->getConnection()->update(
+            'rendez_vous',
+            ['date_heure' => new \DateTimeImmutable('-5 minutes')->format('Y-m-d H:i:s')],
+            ['id' => $rendezVous->getId()],
+        );
+        $this->ouvrir('/medecin/patients');
         $this->navigateur->clickLink('Consulter');
         self::assertResponseIsSuccessful();
         $this->navigateur->submitForm('Enregistrer la Consultation', [
@@ -151,7 +160,7 @@ final class RendezVousTest extends ParcoursTestCase
     public function testUneConsultationRefuseeGardeLaSaisieEtExpliqueLErreur(): void
     {
         $medecin = $this->fabrique->medecin();
-        $rendezVous = $this->fabrique->rendezVous($this->fabrique->patient(), $medecin, statut: StatutRendezVous::Confirme);
+        $rendezVous = $this->fabrique->rendezVous($this->fabrique->patient(), $medecin, '-5 minutes', StatutRendezVous::Confirme);
 
         $this->ouvrir('/medecin/consultation/new/'.$rendezVous->getId(), $medecin);
         $this->navigateur->submitForm('Enregistrer la Consultation', [
@@ -172,15 +181,15 @@ final class RendezVousTest extends ParcoursTestCase
         $medecin = $this->fabrique->medecin();
         $patient = $this->fabrique->patient();
         $refuses = [
-            $this->fabrique->rendezVous($patient, $medecin, 'tomorrow 10:00', StatutRendezVous::EnAttente),
-            $this->fabrique->rendezVous($patient, $medecin, 'tomorrow 11:00', StatutRendezVous::Annule),
-            $this->fabrique->rendezVous($patient, $medecin, 'tomorrow 12:00', StatutRendezVous::Termine),
+            $this->fabrique->rendezVous($patient, $medecin, 'yesterday 10:00', StatutRendezVous::EnAttente),
+            $this->fabrique->rendezVous($patient, $medecin, 'yesterday 11:00', StatutRendezVous::Annule),
+            $this->fabrique->rendezVous($patient, $medecin, 'yesterday 12:00', StatutRendezVous::Termine),
         ];
         $this->navigateur->loginUser($medecin);
 
         foreach ($refuses as $rendezVous) {
             $this->navigateur->request('GET', '/medecin/consultation/new/'.$rendezVous->getId());
-            $this->assertMessage('Une consultation ne peut être saisie que pour un rendez-vous confirmé.', 'danger');
+            $this->assertMessage('Une consultation ne peut être saisie que pour un rendez-vous confirmé', 'danger');
         }
     }
 

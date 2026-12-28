@@ -2,9 +2,12 @@
 
 namespace App\Tests\Functional;
 
+use App\Entity\DocumentMedical;
 use App\Entity\DossierMedical;
 use App\Enum\StatutRendezVous;
+use App\Service\DocumentService;
 use PHPUnit\Framework\Attributes\TestDox;
+use Symfony\Component\DomCrawler\Form;
 
 #[TestDox('Dossier médical')]
 final class DossierMedicalTest extends ParcoursTestCase
@@ -53,11 +56,40 @@ final class DossierMedicalTest extends ParcoursTestCase
         );
     }
 
+    #[TestDox('Le patient ajoute des documents à son dossier, vingt au plus')]
+    public function testDocuments(): void
+    {
+        $patient = $this->fabrique->patient();
+        for ($numero = 1; $numero < DossierMedical::DOCUMENTS_MAX; ++$numero) {
+            $this->fabrique->document($patient);
+        }
+        $this->ouvrir('/patient/mon-dossier-medical', $patient);
+        $formulaire = $this->navigateur->getCrawler()->filter('form[name="document"]')->form(['document[titre]' => 'Radio']);
+
+        $this->joindre($formulaire);
+        $this->assertMessage('Document ajouté à votre dossier.');
+        $this->joindre($formulaire);
+        $this->assertMessage('Votre dossier contient déjà 20 documents.', 'danger');
+
+        self::assertSame(DossierMedical::DOCUMENTS_MAX, self::compter(DocumentMedical::class));
+        $ajoute = self::entityManager()->getRepository(DocumentMedical::class)->findOneBy(['titre' => 'Radio']);
+        self::assertNotNull($ajoute);
+        self::service(DocumentService::class)->supprimer($ajoute);
+    }
+
     public function testLireUnDossierVideNEcritRienEnBase(): void
     {
         $this->ouvrir('/patient/mon-dossier-medical', $this->fabrique->patient());
 
         self::assertSelectorTextContains('main', 'Aucune consultation enregistrée');
         self::assertSame(0, self::compter(DossierMedical::class));
+    }
+
+    private function joindre(Form $formulaire): void
+    {
+        $fichier = sys_get_temp_dir().'/radio_mediconnect.pdf';
+        file_put_contents($fichier, "%PDF-1.4\n%%EOF\n");
+        $formulaire['document[fichier]'] = $fichier;
+        $this->navigateur->submit($formulaire);
     }
 }

@@ -27,6 +27,9 @@ final class RechercheDeComptesTest extends IntegrationTestCase
         self::assertSame([$trouve], $repository->findReservables('bena', '', ''));
         self::assertSame([$trouve], $repository->findReservables('', '', 'Cardio'));
         self::assertSame([], $repository->findReservables('Benali', 'Autre', ''));
+        foreach (['%', '_', 'b%li', '!'] as $joker) {
+            self::assertSame([], $repository->findReservables($joker, '', ''), $joker);
+        }
     }
 
     public function testLAdministrateurChercheParNomEmailTelephoneOuSpecialite(): void
@@ -54,6 +57,7 @@ final class RechercheDeComptesTest extends IntegrationTestCase
         $this->fabrique->rendezVous($regulier, $medecin, 'tomorrow 10:00', StatutRendezVous::Confirme);
         $this->fabrique->rendezVous($regulier, $medecin, 'tomorrow 11:00', StatutRendezVous::Confirme);
         $this->fabrique->rendezVous($this->fabrique->patient('Demande'), $medecin, 'tomorrow 12:00');
+        $this->fabrique->rendezVous($this->fabrique->patient('Perdu de vue'), $medecin, '-3 years 10:00', StatutRendezVous::Termine);
         $this->fabrique->rendezVous($this->fabrique->patient('Ailleurs'), $this->fabrique->medecin(), statut: StatutRendezVous::Confirme);
 
         $patients = self::service(PatientRepository::class);

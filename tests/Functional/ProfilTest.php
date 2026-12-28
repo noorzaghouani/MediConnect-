@@ -15,7 +15,6 @@ final class ProfilTest extends ParcoursTestCase
     {
         foreach ([
             '/admin/dashboard' => $this->fabrique->administrateur(),
-            '/medecin/dashboard' => $this->fabrique->medecin(),
             '/patient/dashboard' => $this->fabrique->patient(),
         ] as $espace => $compte) {
             $this->ouvrir($espace, $compte);
@@ -24,6 +23,27 @@ final class ProfilTest extends ParcoursTestCase
             $this->assertMessage('Profil mis à jour avec succès !');
             self::assertSame("D'Été-Ben", self::relire($compte)->getNom());
         }
+    }
+
+    #[TestDox('Un médecin validé garde le nom et la spécialité vérifiés avec son diplôme, et change le reste')]
+    public function testIdentiteDUnMedecinValide(): void
+    {
+        $medecin = $this->fabrique->medecin('Benali', specialite: $this->fabrique->specialite('Cardiologie'));
+        $chirurgie = $this->fabrique->specialite('Chirurgie');
+
+        $this->ouvrir('/medecin/dashboard', $medecin);
+        $this->envoyer('Enregistrer Tout', ['profil' => [
+            'nom' => 'Pirate',
+            'prenom' => 'Autre',
+            'specialite' => $chirurgie->getId(),
+            'telephone' => '+21671234567',
+        ]]);
+        $this->assertMessage('Profil mis à jour avec succès !');
+
+        $medecin = self::relire($medecin);
+        self::assertSame('Prenom Benali', $medecin->getNomComplet());
+        self::assertSame('Cardiologie', $medecin->getLibelleSpecialite());
+        self::assertSame('+21671234567', $medecin->getTelephone());
     }
 
     public function testUnPatientNeChangeNiSonEmailNiSonRole(): void

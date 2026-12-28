@@ -19,10 +19,11 @@ final class ReglesDeSaisieTest extends TestCase
         yield 'mot de passe complet' => [$motDePasse, 'Mot-de-passe-1', true];
         yield 'mot de passe avec accents et espaces' => [$motDePasse, 'Été à Tunis 26', true];
         yield 'mot de passe de 11 caractères' => [$motDePasse, 'Mot-de-pas1', false];
-        yield 'mot de passe sans majuscule' => [$motDePasse, 'mot-de-passe-1', false];
-        yield 'mot de passe sans minuscule' => [$motDePasse, 'MOT-DE-PASSE-1', false];
-        yield 'mot de passe sans chiffre' => [$motDePasse, 'Mot-de-passe-un', false];
-        yield 'mot de passe sans caractère spécial' => [$motDePasse, 'Motdepasse2026', false];
+        yield 'phrase sans majuscule ni chiffre' => [$motDePasse, 'mon chat dort sur le balcon', true];
+        yield 'mot de passe avec le nom du site' => [$motDePasse, 'MediConnect2026!', false];
+        yield 'mot de passe avec un mot interdit' => [$motDePasse, 'Motdepasse2026', false];
+        yield 'mot de passe très courant' => [$motDePasse, 'Azerty123456!', false];
+        yield 'même caractère répété' => [$motDePasse, 'aaaaaaaaaaaaaaaa', false];
         yield 'mot de passe vide' => [$motDePasse, '', false];
         yield 'mot de passe démesuré' => [$motDePasse, 'Aa1-'.str_repeat('x', 4096), false];
 
