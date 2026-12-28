@@ -1,6 +1,6 @@
 # MediConnect
 
-MediConnect is a web application for managing medical appointments. Patients find a doctor and book a time slot, doctors run their schedule, consultations and prescriptions, and administrators approve doctors and manage accounts.
+MediConnect is a web application for managing medical appointments. Patients find a doctor and book a time slot, doctors run their schedule, consultations and prescriptions, and administrators approve doctors and manage accounts. The site is available in English (the default) and in French: the FR | EN switch sets the language, and emails follow the language of each account.
 
 ## 📸 Screenshots
 
