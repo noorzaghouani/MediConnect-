@@ -13,12 +13,13 @@ trap 'docker rm --force --volumes "$CONTENEUR" >/dev/null 2>&1' EXIT
 docker create --name "$CONTENEUR" --user 0 --volume /zap/wrk \
     --network host --add-host="$NOM:127.0.0.1" \
     "${ZAP_IMG:?image de ZAP}" zap-baseline.py -t "$CIBLE" \
-    -c regles.tsv -r rapport.html -z "-config alert.maxInstances=10 -config spider.postform=false" >/dev/null
+    -c regles.tsv -r rapport.html -J rapport.json -z "-config alert.maxInstances=10 -config spider.postform=false" >/dev/null
 docker cp "$RACINE/docker/scripts/zap-regles.tsv" "$CONTENEUR:/zap/wrk/regles.tsv"
 docker start --attach "$CONTENEUR" || code=$?
 
 mkdir -p "$(dirname "$RAPPORT")"
 docker cp "$CONTENEUR:/zap/wrk/rapport.html" "$RAPPORT" || echouer "ZAP n'a pas écrit de rapport (code $code)."
+docker cp "$CONTENEUR:/zap/wrk/rapport.json" "${RAPPORT%.html}.json" || echo "⚠️  Pas de rapport JSON."
 
 case "$code" in
     0) echo "✅ ZAP : aucune alerte." ;;

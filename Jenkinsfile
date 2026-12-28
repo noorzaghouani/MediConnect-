@@ -55,11 +55,11 @@ pipeline {
             parallel {
                 stage('gitleaks') {
                     steps {
-                        outil(env.GITLEAKS_IMG, 'git --redact --verbose --no-color --no-banner --exit-code 1 .', 'var/rapports/gitleaks.txt')
+                        outil(env.GITLEAKS_IMG, 'git --redact --verbose --no-color --no-banner --exit-code 1 --report-format json --report-path var/rapports/gitleaks.json .', 'var/rapports/gitleaks.txt')
                     }
                     post {
                         always {
-                            archiveArtifacts artifacts: 'var/rapports/gitleaks.txt', allowEmptyArchive: true
+                            archiveArtifacts artifacts: 'var/rapports/gitleaks.*', allowEmptyArchive: true
                         }
                     }
                 }
@@ -70,23 +70,26 @@ pipeline {
                             set -o pipefail
                             docker run --rm -v trivy-cache:/root/.cache/ \
                               --mount "type=volume,src=jenkins_home,dst=$WORKSPACE,volume-subpath=${WORKSPACE#/var/jenkins_home/},readonly" \
+                              "$TRIVY_IMG" fs --timeout 15m --scanners vuln --quiet --format json "$WORKSPACE/composer.lock" > var/rapports/sca.json
+                            docker run --rm -v trivy-cache:/root/.cache/ \
+                              --mount "type=volume,src=jenkins_home,dst=$WORKSPACE,volume-subpath=${WORKSPACE#/var/jenkins_home/},readonly" \
                               "$TRIVY_IMG" fs --timeout 15m --scanners vuln --exit-code 1 --no-progress "$WORKSPACE/composer.lock" 2>&1 | tee var/rapports/sca.txt
                         '''
                     }
                     post {
                         always {
-                            archiveArtifacts artifacts: 'var/rapports/sca.txt', allowEmptyArchive: true
+                            archiveArtifacts artifacts: 'var/rapports/sca.*', allowEmptyArchive: true
                         }
                     }
                 }
 
                 stage('sast') {
                     steps {
-                        outil(env.SEMGREP_IMG, 'semgrep scan --config p/php --config p/owasp-top-ten --exclude .github --exclude vendor --exclude var --exclude docker/jenkins --metrics=off --error .', 'var/rapports/sast.txt')
+                        outil(env.SEMGREP_IMG, 'semgrep scan --config p/php --config p/owasp-top-ten --exclude .github --exclude vendor --exclude var --exclude docker/jenkins --metrics=off --error --json-output=var/rapports/sast.json .', 'var/rapports/sast.txt')
                     }
                     post {
                         always {
-                            archiveArtifacts artifacts: 'var/rapports/sast.txt', allowEmptyArchive: true
+                            archiveArtifacts artifacts: 'var/rapports/sast.*', allowEmptyArchive: true
                         }
                     }
                 }
@@ -130,6 +133,9 @@ pipeline {
                     docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v trivy-cache:/root/.cache/ \
                       "$TRIVY_IMG" image --timeout 15m --quiet --format spdx-json "mediconnect:$GIT_COMMIT" > var/rapports/sbom.json
                     docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v trivy-cache:/root/.cache/ \
+                      "$TRIVY_IMG" image --timeout 15m --quiet --scanners vuln --severity HIGH,CRITICAL \
+                      --format json "mediconnect:$GIT_COMMIT" > var/rapports/scan.json
+                    docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v trivy-cache:/root/.cache/ \
                       "$TRIVY_IMG" image --timeout 15m --scanners vuln --severity HIGH,CRITICAL \
                       --no-progress "mediconnect:$GIT_COMMIT" 2>&1 | tee var/rapports/scan.txt
                     echo "=== Controle bloquant : failles qui ont un correctif ===" | tee -a var/rapports/scan.txt
@@ -140,7 +146,7 @@ pipeline {
             }
             post {
                 always {
-                    archiveArtifacts artifacts: 'var/rapports/scan.txt, var/rapports/sbom.json', allowEmptyArchive: true
+                    archiveArtifacts artifacts: 'var/rapports/scan.*, var/rapports/sbom.json', allowEmptyArchive: true
                 }
             }
         }
