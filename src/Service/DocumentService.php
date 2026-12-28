@@ -6,6 +6,7 @@ use App\Entity\DocumentMedical;
 use App\Entity\DossierMedical;
 use App\Entity\Patient;
 use App\Exception\RegleMetierException;
+use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
@@ -22,19 +23,24 @@ final readonly class DocumentService
 
     public function ajouter(Patient $patient, string $titre, UploadedFile $fichier): void
     {
-        $dossier = $this->dossiers->ouvrir($patient);
-        if ($dossier->estPlein()) {
-            throw new RegleMetierException(\sprintf('Votre dossier contient déjà %d documents.', DossierMedical::DOCUMENTS_MAX));
-        }
-        $document = new DocumentMedical($dossier, $titre, $this->fichiers->enregistrer($fichier));
-        try {
-            $this->entityManager->persist($document);
-            $this->entityManager->flush();
-        } catch (\Throwable $exception) {
-            $this->fichiers->supprimer($document->getFichier());
+        $document = $this->entityManager->wrapInTransaction(function () use ($patient, $titre, $fichier): DocumentMedical {
+            $this->entityManager->lock($patient, LockMode::PESSIMISTIC_WRITE);
+            $dossier = $this->dossiers->ouvrir($patient);
+            if ($dossier->estPlein()) {
+                throw new RegleMetierException(\sprintf('Votre dossier contient déjà %d documents.', DossierMedical::DOCUMENTS_MAX));
+            }
+            $document = new DocumentMedical($dossier, $titre, $this->fichiers->enregistrer($fichier));
+            try {
+                $this->entityManager->persist($document);
+                $this->entityManager->flush();
+            } catch (\Throwable $exception) {
+                $this->fichiers->supprimer($document->getFichier());
 
-            throw $exception;
-        }
+                throw $exception;
+            }
+
+            return $document;
+        });
         $this->auditLogger->info('Document ajouté', ['document' => $document->getId(), 'patient' => $patient->getId()]);
     }
 

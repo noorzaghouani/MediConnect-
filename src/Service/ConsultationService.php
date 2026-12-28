@@ -17,7 +17,7 @@ final readonly class ConsultationService
     public function preparer(RendezVous $rendezVous): Consultation
     {
         if (!$rendezVous->peutEtreConsulte()) {
-            throw new RegleMetierException('Une consultation ne peut être saisie que pour un rendez-vous confirmé.');
+            throw new RegleMetierException('Une consultation ne peut être saisie que pour un rendez-vous confirmé, à partir de son heure.');
         }
 
         return new Consultation($this->dossiers->ouvrir($rendezVous->getPatient()), $rendezVous->getMedecin());

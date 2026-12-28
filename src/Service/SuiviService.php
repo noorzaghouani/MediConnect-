@@ -15,13 +15,10 @@ final readonly class SuiviService
 
     public function aConsulter(Medecin $medecin, array $patients): array
     {
-        $aujourdhui = new \DateTimeImmutable('today');
         $retenus = [];
-
         foreach ($this->rendezVous->findConfirmes($medecin, $patients) as $rendezVous) {
-            $patient = (int) $rendezVous->getPatient()->getId();
-            if (!isset($retenus[$patient]) || $retenus[$patient]->getDateHeure() < $aujourdhui) {
-                $retenus[$patient] = $rendezVous;
+            if ($rendezVous->peutEtreConsulte()) {
+                $retenus[(int) $rendezVous->getPatient()->getId()] = $rendezVous;
             }
         }
 

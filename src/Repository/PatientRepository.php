@@ -27,11 +27,12 @@ class PatientRepository extends ServiceEntityRepository
     {
         $requete = $this->filtrer($terme)
             ->andWhere(\sprintf(
-                'EXISTS (SELECT r.id FROM %s r WHERE r.patient = p AND r.medecin = :medecin AND r.statut IN (:suivi))',
+                'EXISTS (SELECT r.id FROM %s r WHERE r.patient = p AND r.medecin = :medecin AND r.statut IN (:suivi) AND r.dateHeure >= :limite)',
                 RendezVous::class,
             ))
             ->setParameter('medecin', $medecin)
-            ->setParameter('suivi', StatutRendezVous::SUIVI);
+            ->setParameter('suivi', StatutRendezVous::SUIVI)
+            ->setParameter('limite', new \DateTimeImmutable(RendezVous::DUREE_DU_SUIVI));
 
         return Page::depuis($requete->getQuery(), $page);
     }

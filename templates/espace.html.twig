@@ -30,11 +30,15 @@
                         </a>
                     {% else %}
                         {{ render(controller('App\\Controller\\ProfilController::fenetre')) }}
-                        <a href="{{ path('app_logout') }}" class="btn btn-danger">
-                            <i class="fas fa-sign-out-alt" aria-hidden="true"></i> Déconnexion
-                        </a>
                     {% endif %}
                 {% endblock %}
+                {{ include('components/_action.html.twig', {
+                    url: path('app_logout'),
+                    jeton: 'deconnexion',
+                    libelle: 'Déconnexion',
+                    icone: 'sign-out-alt',
+                    classe: 'btn-danger',
+                }, with_context = false) }}
             </div>
         </header>
 

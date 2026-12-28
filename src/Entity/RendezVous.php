@@ -17,6 +17,8 @@ class RendezVous
 
     public const string RAPPEL = '+24 hours';
 
+    public const string DUREE_DU_SUIVI = '-2 years';
+
     #[ORM\ManyToOne(targetEntity: Patient::class)]
     #[ORM\JoinColumn(nullable: false)]
     private Patient $patient;
@@ -109,6 +111,11 @@ class RendezVous
             && \in_array($this->statut, [StatutRendezVous::EnAttente, StatutRendezVous::Confirme], true);
     }
 
+    public function occupe(Disponibilite $creneau): bool
+    {
+        return $this->dateHeure < $creneau->getDateFin() && $this->getDateFin() > $creneau->getDateDebut();
+    }
+
     public function peutEtreConfirme(): bool
     {
         return $this->statut->peutDevenir(StatutRendezVous::Confirme)
@@ -124,7 +131,7 @@ class RendezVous
 
     public function peutEtreConsulte(): bool
     {
-        return $this->statut->peutDevenir(StatutRendezVous::Termine);
+        return $this->statut->peutDevenir(StatutRendezVous::Termine) && $this->estPasse();
     }
 
     public function confirmer(): void

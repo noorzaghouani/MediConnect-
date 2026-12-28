@@ -11,6 +11,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Session\FlashBagAwareSessionInterface;
 use Symfony\Component\HttpKernel\Event\ExceptionEvent;
 use Symfony\Component\Security\Core\Exception\InvalidCsrfTokenException;
+use Symfony\Component\Security\Core\Exception\LogoutException;
 
 #[AsEventListener(priority: 10)]
 final readonly class RetourUtilisateurListener
@@ -26,7 +27,8 @@ final readonly class RetourUtilisateurListener
         $exception = $event->getThrowable();
         $message = match (true) {
             $exception instanceof RegleMetierException => $exception->getMessage(),
-            $exception instanceof InvalidCsrfTokenException => 'Token de sécurité invalide.',
+            $exception instanceof LogoutException && null === $this->security->getUser() => 'Votre session a expiré.',
+            $exception instanceof InvalidCsrfTokenException, $exception instanceof LogoutException => 'Token de sécurité invalide.',
             default => null,
         };
 

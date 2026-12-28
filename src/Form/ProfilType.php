@@ -21,19 +21,21 @@ class ProfilType extends AbstractType
 
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
+        $compte = $builder->getData();
+        $identiteVerifiee = $compte instanceof Medecin && $compte->isEstVerifie();
+
         $builder
-            ->add('nom', null, ['label' => 'Nom'])
-            ->add('prenom', null, ['label' => 'Prénom'])
+            ->add('nom', null, ['label' => 'Nom', 'disabled' => $identiteVerifiee])
+            ->add('prenom', null, ['label' => 'Prénom', 'disabled' => $identiteVerifiee])
             ->add('telephone', TelType::class, ['label' => 'Téléphone', 'attr' => TelephoneTunisien::attributsHtml()]);
 
-        $compte = $builder->getData();
         if ($compte instanceof Medecin || $compte instanceof Administrateur) {
             $builder
                 ->setAttribute(self::ADRESSE_ACTUELLE, $compte->getEmail())
                 ->add('email', null, ['label' => 'Email']);
         }
         if ($compte instanceof Medecin) {
-            $builder->add('specialite', SpecialiteType::class);
+            $builder->add('specialite', SpecialiteType::class, ['disabled' => $identiteVerifiee]);
         }
 
         $builder

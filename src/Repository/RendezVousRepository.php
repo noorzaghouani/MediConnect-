@@ -66,6 +66,8 @@ class RendezVousRepository extends ServiceEntityRepository
             ->where('r.patient IN (:patients)')
             ->andWhere('r.medecin = :medecin')
             ->andWhere('r.statut IN (:suivi)')
+            ->andWhere('r.dateHeure >= :limite')
+            ->setParameter('limite', new \DateTimeImmutable(RendezVous::DUREE_DU_SUIVI))
             ->setParameter('patients', $patients)
             ->setParameter('medecin', $medecin)
             ->setParameter('suivi', StatutRendezVous::SUIVI)

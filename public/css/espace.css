@@ -461,7 +461,8 @@ a.stat-card:hover {
     color: white;
 }
 
-.header-right > .btn {
+.header-right > .btn,
+.header-right > form > .btn {
     --fond: rgba(255, 255, 255, 0.16);
     --fond-actif: rgba(255, 255, 255, 0.3);
 
@@ -476,7 +477,8 @@ a.stat-card:hover {
     color: var(--primary-teal-dark);
 }
 
-.header-right > .btn:focus-visible {
+.header-right > .btn:focus-visible,
+.header-right > form > .btn:focus-visible {
     box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.5);
 }
 

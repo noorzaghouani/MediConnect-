@@ -25,5 +25,5 @@
             </li>
         {% endfor %}
     </ol>
-    <a href="{{ path('app_logout') }}" class="btn btn-secondary">Se déconnecter</a>
+    {{ include('components/_action.html.twig', {url: path('app_logout'), jeton: 'deconnexion', libelle: 'Se déconnecter', classe: 'btn-secondary'}, with_context = false) }}
 {% endblock %}

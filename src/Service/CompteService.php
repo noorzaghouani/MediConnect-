@@ -8,6 +8,7 @@ use App\Entity\RendezVous;
 use App\Entity\Speciality;
 use App\Entity\User;
 use App\Exception\RegleMetierException;
+use App\Repository\AdministrateurRepository;
 use App\Repository\RendezVousRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
@@ -17,6 +18,7 @@ final readonly class CompteService
     public function __construct(
         private EntityManagerInterface $entityManager,
         private RendezVousRepository $rendezVous,
+        private AdministrateurRepository $administrateurs,
         private DiplomeStorage $diplomes,
         private NotificationService $notifications,
         private LoggerInterface $auditLogger,
@@ -51,8 +53,8 @@ final readonly class CompteService
 
     public function desactiver(User $compte): int
     {
-        if ($compte instanceof Administrateur) {
-            throw new RegleMetierException('Un compte administrateur ne peut pas être désactivé.');
+        if ($compte instanceof Administrateur && $this->administrateurs->count(['actif' => true]) < 2) {
+            throw new RegleMetierException('Le dernier administrateur actif ne peut pas être désactivé.');
         }
 
         $actifs = $this->rendezVous->findActifsAVenir($compte);

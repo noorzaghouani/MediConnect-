@@ -41,6 +41,10 @@ class LoginAuthenticator extends AbstractLoginFormAuthenticator
 
     private const int MAXIMUM_PAR_RESEAU = 25;
 
+    private const int MAXIMUM_PAR_COMPTE = 20;
+
+    private const string COMPTE_VISE = 'compte_vise';
+
     public function __construct(
         private readonly UrlGeneratorInterface $urlGenerator,
         private readonly EspacePersonnel $espacePersonnel,
@@ -69,6 +73,7 @@ class LoginAuthenticator extends AbstractLoginFormAuthenticator
             new PasswordUpgradeBadge($motDePasse, $this->utilisateurs),
         ]);
         $passeport->setAttribute(self::LIEN_OUVERT, $request->getSession()->get(self::LIEN_OUVERT));
+        $passeport->setAttribute(self::COMPTE_VISE, $this->limiteur->compter('connexion-compte', mb_strtolower($email), self::MAXIMUM_PAR_COMPTE) > 0);
 
         return $passeport;
     }
@@ -79,7 +84,7 @@ class LoginAuthenticator extends AbstractLoginFormAuthenticator
         if ($compte instanceof User && $compte->isActif() && $passport->hasBadge(PasswordCredentials::class)) {
             if (!$compte->isAdresseConfirmee()) {
                 $this->confirmerLAdresse($compte, $passport->getAttribute(self::LIEN_OUVERT));
-            } elseif ($compte instanceof Medecin || $compte instanceof Administrateur) {
+            } elseif ($compte instanceof Medecin || $compte instanceof Administrateur || $passport->getAttribute(self::COMPTE_VISE)) {
                 $this->renforcerLEmpreinte($compte, $passport);
                 $this->demanderUnCode($compte);
             }

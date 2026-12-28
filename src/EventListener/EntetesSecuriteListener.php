@@ -32,5 +32,8 @@ final readonly class EntetesSecuriteListener
         $entetes->set('Referrer-Policy', 'same-origin');
         $entetes->set('Permissions-Policy', 'camera=(), geolocation=(), microphone=()');
         $entetes->set('Content-Security-Policy', implode('; ', self::CSP));
+        if ($event->getRequest()->hasPreviousSession()) {
+            $entetes->addCacheControlDirective('no-store');
+        }
     }
 }
