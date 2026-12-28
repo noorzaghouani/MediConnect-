@@ -1,11 +1,13 @@
-def outil(String image, String commande, String rapport = '/dev/null') {
+def outil(String image, String commande) {
     sh """#!/bin/bash -ex
-        set -o pipefail
         docker run --rm --user "\$(id -u):\$(id -g)" \\
           -e HOME=/tmp -e COMPOSER_HOME=/tmp -e COMPOSER_CACHE_DIR="\$WORKSPACE/var/composer-cache" \\
-          --mount "type=volume,src=jenkins_home,dst=\$WORKSPACE,volume-subpath=\${WORKSPACE#/var/jenkins_home/}" \\
-          -w "\$WORKSPACE" ${image} ${commande} 2>&1 | tee ${rapport}
+          --mount "\$MONTAGE" -w "\$WORKSPACE" ${image} ${commande}
     """
+}
+
+def garder(String nom) {
+    archiveArtifacts artifacts: "var/rapports/${nom}.*", allowEmptyArchive: true
 }
 
 pipeline {
@@ -37,76 +39,63 @@ pipeline {
             steps {
                 script {
                     env.GIT_COMMIT = checkout(scm).GIT_COMMIT
+                    env.IMAGE = "mediconnect:${env.GIT_COMMIT}"
+                    env.IMAGE_CI = "mediconnect-ci:${env.GIT_COMMIT}"
+                    env.IMAGE_DISTANTE = "${env.REGISTRE}:${env.GIT_COMMIT}"
+                    env.MONTAGE = "type=volume,src=jenkins_home,dst=${env.WORKSPACE},volume-subpath=${env.WORKSPACE.replace('/var/jenkins_home/', '')}"
                 }
                 sh '''
                     git clean -ffdxq -e /vendor -e /var/composer-cache
                     mkdir -p var/rapports
-                    git log -1 --format='%H%n%cI%n%s' > var/rapports/checkout.txt
+                    git log -1 --format='{"commit":"%H","date":"%cI","message":"%f"}' > var/rapports/checkout.json
                 '''
             }
-            post {
-                always {
-                    archiveArtifacts artifacts: 'var/rapports/checkout.txt', allowEmptyArchive: true
-                }
-            }
+            post { always { garder('checkout') } }
         }
 
         stage('security') {
             parallel {
                 stage('gitleaks') {
                     steps {
-                        outil(env.GITLEAKS_IMG, 'git --redact --verbose --no-color --no-banner --exit-code 1 --report-format json --report-path var/rapports/gitleaks.json .', 'var/rapports/gitleaks.txt')
+                        outil(env.GITLEAKS_IMG, 'git --redact --verbose --no-color --no-banner --exit-code 1 --report-format json --report-path var/rapports/gitleaks.json .')
                     }
-                    post {
-                        always {
-                            archiveArtifacts artifacts: 'var/rapports/gitleaks.*', allowEmptyArchive: true
-                        }
-                    }
+                    post { always { garder('gitleaks') } }
                 }
 
                 stage('sca') {
                     steps {
                         sh '''#!/bin/bash -ex
-                            set -o pipefail
-                            docker run --rm -v trivy-cache:/root/.cache/ \
-                              --mount "type=volume,src=jenkins_home,dst=$WORKSPACE,volume-subpath=${WORKSPACE#/var/jenkins_home/},readonly" \
-                              "$TRIVY_IMG" fs --timeout 15m --scanners vuln --quiet --format json "$WORKSPACE/composer.lock" > var/rapports/sca.json
-                            docker run --rm -v trivy-cache:/root/.cache/ \
-                              --mount "type=volume,src=jenkins_home,dst=$WORKSPACE,volume-subpath=${WORKSPACE#/var/jenkins_home/},readonly" \
-                              "$TRIVY_IMG" fs --timeout 15m --scanners vuln --exit-code 1 --no-progress "$WORKSPACE/composer.lock" 2>&1 | tee var/rapports/sca.txt
+                            analyser() {
+                                docker run --rm -v trivy-cache:/root/.cache/ --mount "$MONTAGE,readonly" \
+                                  "$TRIVY_IMG" fs --timeout 15m --scanners vuln "$@" "$WORKSPACE/composer.lock"
+                            }
+                            analyser --quiet --format json > var/rapports/sca.json
+                            analyser --exit-code 1 --no-progress
                         '''
                     }
-                    post {
-                        always {
-                            archiveArtifacts artifacts: 'var/rapports/sca.*', allowEmptyArchive: true
-                        }
-                    }
+                    post { always { garder('sca') } }
                 }
 
                 stage('sast') {
                     steps {
-                        outil(env.SEMGREP_IMG, 'semgrep scan --config p/php --config p/owasp-top-ten --exclude .github --exclude vendor --exclude var --exclude docker/jenkins --metrics=off --error --json-output=var/rapports/sast.json .', 'var/rapports/sast.txt')
+                        outil(env.SEMGREP_IMG, 'semgrep scan --config p/php --config p/owasp-top-ten --exclude .github --exclude vendor --exclude var --exclude docker/jenkins --metrics=off --error --json-output=var/rapports/sast.json .')
                     }
-                    post {
-                        always {
-                            archiveArtifacts artifacts: 'var/rapports/sast.*', allowEmptyArchive: true
-                        }
-                    }
+                    post { always { garder('sast') } }
                 }
             }
         }
 
         stage('test') {
             steps {
-                sh 'docker build --build-arg JOUR="$(date +%F)" --target controles -t "mediconnect-ci:$GIT_COMMIT" .'
+                sh 'docker build --build-arg JOUR="$(date +%F)" --target controles -t "$IMAGE_CI" .'
                 sh 'cp .env.example .env'
-                outil("mediconnect-ci:${env.GIT_COMMIT}", 'composer install --no-progress --prefer-dist --no-interaction --no-scripts')
-                outil("mediconnect-ci:${env.GIT_COMMIT}", 'php vendor/bin/phpunit --testdox --log-junit var/rapports/test.xml', 'var/rapports/test.txt')
+                outil(env.IMAGE_CI, 'composer install --no-progress --prefer-dist --no-interaction --no-scripts')
+                outil(env.IMAGE_CI, 'php vendor/bin/phpunit --testdox --log-junit var/rapports/test.xml')
             }
             post {
                 always {
                     junit allowEmptyResults: true, testResults: 'var/rapports/test.xml'
-                    archiveArtifacts artifacts: 'var/rapports/test.*', allowEmptyArchive: true
+                    garder('test')
                 }
             }
         }
@@ -114,39 +103,31 @@ pipeline {
         stage('build') {
             steps {
                 sh '''#!/bin/bash -ex
-                    set -o pipefail
-                    docker build --build-arg JOUR="$(date +%F)" --build-arg VERSION="$GIT_COMMIT" \
-                      -t "mediconnect:$GIT_COMMIT" . 2>&1 | tee var/rapports/build.txt
+                    docker build --build-arg JOUR="$(date +%F)" --build-arg VERSION="$GIT_COMMIT" -t "$IMAGE" .
+                    docker image inspect --format '{"tags":{{json .RepoTags}},"id":"{{.Id}}","octets":{{.Size}},"date":"{{.Created}}"}' \
+                      "$IMAGE" > var/rapports/build.json
                 '''
             }
-            post {
-                always {
-                    archiveArtifacts artifacts: 'var/rapports/build.txt', allowEmptyArchive: true
-                }
-            }
+            post { always { garder('build') } }
         }
 
         stage('scan') {
             steps {
                 sh '''#!/bin/bash -ex
-                    set -o pipefail
-                    docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v trivy-cache:/root/.cache/ \
-                      "$TRIVY_IMG" image --timeout 15m --quiet --format spdx-json "mediconnect:$GIT_COMMIT" > var/rapports/sbom.json
-                    docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v trivy-cache:/root/.cache/ \
-                      "$TRIVY_IMG" image --timeout 15m --quiet --scanners vuln --severity HIGH,CRITICAL \
-                      --format json "mediconnect:$GIT_COMMIT" > var/rapports/scan.json
-                    docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v trivy-cache:/root/.cache/ \
-                      "$TRIVY_IMG" image --timeout 15m --scanners vuln --severity HIGH,CRITICAL \
-                      --no-progress "mediconnect:$GIT_COMMIT" 2>&1 | tee var/rapports/scan.txt
-                    echo "=== Controle bloquant : failles qui ont un correctif ===" | tee -a var/rapports/scan.txt
-                    docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v trivy-cache:/root/.cache/ \
-                      "$TRIVY_IMG" image --timeout 15m --scanners vuln --severity HIGH,CRITICAL \
-                      --ignore-unfixed --exit-code 1 --no-progress "mediconnect:$GIT_COMMIT" 2>&1 | tee -a var/rapports/scan.txt
+                    analyser() {
+                        docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v trivy-cache:/root/.cache/ \
+                          "$TRIVY_IMG" image --timeout 15m "$@" "$IMAGE"
+                    }
+                    graves="--scanners vuln --severity HIGH,CRITICAL"
+                    analyser --quiet --format spdx-json > var/rapports/sbom.json
+                    analyser --quiet $graves --format json > var/rapports/scan.json
+                    analyser $graves --ignore-unfixed --exit-code 1 --no-progress
                 '''
             }
             post {
                 always {
-                    archiveArtifacts artifacts: 'var/rapports/scan.*, var/rapports/sbom.json', allowEmptyArchive: true
+                    garder('sbom')
+                    garder('scan')
                 }
             }
         }
@@ -155,40 +136,38 @@ pipeline {
             steps {
                 withCredentials([usernamePassword(credentialsId: 'ghcr', usernameVariable: 'GHCR_USER', passwordVariable: 'GHCR_TOKEN')]) {
                     sh '''#!/bin/bash -e
-                        set -o pipefail
                         export DOCKER_CONFIG="$(mktemp -d)"
                         trap 'rm -rf "${DOCKER_CONFIG:?}"' EXIT
                         echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USER" --password-stdin
-                        docker tag "mediconnect:$GIT_COMMIT" "$REGISTRE:$GIT_COMMIT"
-                        docker push "$REGISTRE:$GIT_COMMIT" 2>&1 | tee var/rapports/deploy.txt
-                        docker rmi "$REGISTRE:$GIT_COMMIT"
-                        docker pull "$REGISTRE:$GIT_COMMIT" 2>&1 | tee -a var/rapports/deploy.txt
+                        docker tag "$IMAGE" "$IMAGE_DISTANTE"
+                        docker push "$IMAGE_DISTANTE"
+                        docker rmi "$IMAGE_DISTANTE"
+                        docker pull "$IMAGE_DISTANTE"
                     '''
                 }
                 sh '''#!/bin/bash -ex
-                    set -o pipefail
                     bash docker/scripts/cd-backup-prod.sh > var/sauvegarde
-                    bash docker/scripts/cd-prod-deploy.sh "$REGISTRE:$GIT_COMMIT" "$(cat var/sauvegarde)" 2>&1 | tee -a var/rapports/deploy.txt
+                    bash docker/scripts/cd-prod-deploy.sh "$IMAGE_DISTANTE" "$(cat var/sauvegarde)"
                 '''
             }
             post {
                 always {
-                    archiveArtifacts artifacts: 'var/rapports/deploy.txt', allowEmptyArchive: true
+                    sh '''
+                        docker ps --filter label=com.docker.compose.project=mediconnect- \
+                          --format '{"conteneur":"{{.Names}}","image":"{{.Image}}","etat":"{{.Status}}"}' \
+                          | paste -sd, - | sed 's/.*/[&]/' > var/rapports/deploy.json
+                    '''
+                    garder('deploy')
                 }
             }
         }
 
         stage('dast') {
             steps {
-                sh '''#!/bin/bash -ex
-                    set -o pipefail
-                    bash docker/scripts/cd-dast.sh "https://$DOMAINE" var/rapports/dast.html 2>&1 | tee var/rapports/dast.txt
-                '''
+                sh 'bash docker/scripts/cd-dast.sh "https://$DOMAINE" var/rapports/dast.html'
             }
             post {
-                always {
-                    archiveArtifacts artifacts: 'var/rapports/dast.*', allowEmptyArchive: true
-                }
+                always { garder('dast') }
                 failure {
                     sh 'bash docker/scripts/cd-rollback.sh mediconnect:precedente "$(cat var/sauvegarde)"'
                 }
