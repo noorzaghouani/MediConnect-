@@ -1,10 +1,10 @@
 {% extends 'carte.html.twig' %}
 
-{% set titre = 'Créer votre compte' %}
-{% set sousTitre = 'Rejoignez notre plateforme de consultation médicale' %}
+{% set titre = 'Créer votre compte'|trans %}
+{% set sousTitre = 'Rejoignez notre plateforme de consultation médicale'|trans %}
 {% set image = 'images/inscri-vert.jpg' %}
 
-{% block title %}MediConnect - Inscription{% endblock %}
+{% block title %}MediConnect - {{ 'Inscription'|trans }}{% endblock %}
 
 {% block stylesheets %}
     {{ parent() }}
@@ -40,10 +40,10 @@
         {% endfor %}
         {{ form_errors(formulaire.password) }}
 
-        <button type="submit" class="btn btn-primary">Créer mon compte</button>
+        <button type="submit" class="btn btn-primary">{{ 'Créer mon compte'|trans }}</button>
     {{ form_end(formulaire) }}
 
-    <p class="carte-lien">Vous avez déjà un compte ? <a href="{{ path('app_login') }}">Se connecter</a></p>
+    <p class="carte-lien">{{ 'Vous avez déjà un compte ?'|trans }} <a href="{{ path('app_login') }}">{{ 'Se connecter'|trans }}</a></p>
 {% endblock %}
 
 {% block javascripts %}<script src="{{ asset('js/inscription.js') }}" type="module"></script>{% endblock %}

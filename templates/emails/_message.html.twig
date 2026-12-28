@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="{{ app.locale }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -21,13 +21,13 @@
             <p style="margin: 28px 0;">
                 <a href="{{ lien }}" style="display: inline-block; padding: 14px 32px; font-weight: bold; text-decoration: none; color: #ffffff; background: #0d7b73; border-radius: 50px;">{{ bouton }}</a>
             </p>
-            <p style="margin: 0; font-size: 13px; word-break: break-all;">Si le bouton ne marche pas, copiez cette adresse dans votre navigateur :<br>{{ lien }}</p>
+            <p style="margin: 0; font-size: 13px; word-break: break-all;">{{ 'Si le bouton ne marche pas, copiez cette adresse dans votre navigateur :'|trans }}<br>{{ lien }}</p>
         {% endif %}
     </td>
     </tr>
     <tr>
     <td style="padding: 16px 36px; font-size: 13px; color: #64748b; border-top: 1px solid #e2e8f0;">
-        {% block pied %}Si vous n'êtes pas à l'origine de cette demande, ignorez cet email : rien ne change.{% endblock %}
+        {% block pied %}{{ "Si vous n'êtes pas à l'origine de cette demande, ignorez cet email : rien ne change."|trans }}{% endblock %}
     </td>
     </tr>
     </table>

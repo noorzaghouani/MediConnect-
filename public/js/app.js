@@ -1,4 +1,5 @@
 import { remplir } from './modules/gabarit.js';
+import { traduire } from './modules/textes.js';
 
 document.addEventListener('submit', (evenement) => {
     const formulaire = evenement.target;
@@ -58,7 +59,7 @@ document.addEventListener('input', ({ target }) => {
     if (prefixe) {
         const confirmation = document.getElementById(`${prefixe}second`);
         const identiques = document.getElementById(`${prefixe}first`).value === confirmation.value;
-        confirmation.setCustomValidity(identiques ? '' : 'Les mots de passe ne correspondent pas.');
+        confirmation.setCustomValidity(identiques ? '' : traduire('Les mots de passe ne correspondent pas.'));
     }
 });
 
@@ -71,7 +72,7 @@ document.addEventListener('show.bs.modal', ({ target, relatedTarget }) => {
 document.addEventListener('change', ({ target }) => {
     if (target.dataset.tailleMax) {
         const tropLourd = target.files[0]?.size > Number(target.dataset.tailleMax);
-        target.setCustomValidity(tropLourd ? 'Le fichier est trop volumineux.' : '');
+        target.setCustomValidity(tropLourd ? traduire('Le fichier est trop volumineux.') : '');
         target.reportValidity();
     }
 });

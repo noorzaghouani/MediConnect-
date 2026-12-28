@@ -27,7 +27,7 @@ final readonly class DocumentService
             $this->entityManager->lock($patient, LockMode::PESSIMISTIC_WRITE);
             $dossier = $this->dossiers->ouvrir($patient);
             if ($dossier->estPlein()) {
-                throw new RegleMetierException(\sprintf('Votre dossier contient déjà %d documents.', DossierMedical::DOCUMENTS_MAX));
+                throw new RegleMetierException('Votre dossier contient déjà %d documents.', ['%d' => DossierMedical::DOCUMENTS_MAX]);
             }
             $document = new DocumentMedical($dossier, $titre, $this->fichiers->enregistrer($fichier));
             try {

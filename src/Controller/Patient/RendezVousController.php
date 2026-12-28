@@ -2,6 +2,7 @@
 
 namespace App\Controller\Patient;
 
+use Symfony\Contracts\Translation\TranslatorInterface;
 use App\Entity\Disponibilite;
 use App\Entity\Medecin;
 use App\Entity\Patient;
@@ -45,14 +46,15 @@ class RendezVousController extends AbstractController
     #[Route('/search-medecin', name: 'app_patient_search_medecin', methods: ['GET'])]
     public function rechercherMedecin(
         MedecinRepository $medecins,
+        TranslatorInterface $traducteur,
         #[MapQueryParameter] string $nom = '',
         #[MapQueryParameter] string $prenom = '',
         #[MapQueryParameter] string $specialite = '',
     ): JsonResponse {
         return $this->json(array_map(fn (Medecin $medecin): array => [
             'titre' => $medecin->getTitre(),
-            'specialite' => $medecin->getLibelleSpecialite(),
-            'telephone' => $medecin->getTelephone() ?: 'Non renseigné',
+            'specialite' => $traducteur->trans($medecin->getLibelleSpecialite()),
+            'telephone' => $medecin->getTelephone() ?: $traducteur->trans('Non renseigné'),
             'creneaux' => $this->generateUrl('api_medecin_disponibilites', ['id' => $medecin->getId()]),
         ], $medecins->findReservables($nom, $prenom, $specialite)));
     }

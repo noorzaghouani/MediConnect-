@@ -1,15 +1,15 @@
 {% extends 'medecin/_espace.html.twig' %}
 
-{% set titre = 'Mes Disponibilités' %}
+{% set titre = 'Mes Disponibilités'|trans %}
 {% set icone = 'calendar-alt' %}
-{% set sousTitre = 'Gérez vos créneaux de disponibilité pour les rendez-vous' %}
-{% set retour = {url: path('app_medecin_dashboard'), libelle: 'Accueil', icone: 'home'} %}
+{% set sousTitre = 'Gérez vos créneaux de disponibilité pour les rendez-vous'|trans %}
+{% set retour = {url: path('app_medecin_dashboard'), libelle: 'Accueil'|trans, icone: 'home'} %}
 
 {% block contenu %}
     <section class="panel">
         <div class="panel-header">
-            <h2 class="panel-title"><i class="fas fa-plus-circle" aria-hidden="true"></i> Ajouter une disponibilité</h2>
-            <span class="text-muted small">Créneaux de {{ constant('App\\Entity\\Disponibilite::DUREE_MINUTES') }} minutes</span>
+            <h2 class="panel-title"><i class="fas fa-plus-circle" aria-hidden="true"></i> {{ 'Ajouter une disponibilité'|trans }}</h2>
+            <span class="text-muted small">{{ 'Créneaux de %s minutes'|trans({'%s': constant('App\\Entity\\Disponibilite::DUREE_MINUTES')}) }}</span>
         </div>
         {{ form_start(formulaire) }}
             {{ form_errors(formulaire) }}
@@ -20,7 +20,7 @@
                 <div class="mb-3">
                     <button type="submit" class="btn btn-primary">
                         <i class="fas fa-plus" aria-hidden="true"></i>
-                        Créer les créneaux
+                        {{ 'Créer les créneaux'|trans }}
                     </button>
                 </div>
             </div>
@@ -29,30 +29,30 @@
 
     <section class="panel">
         <div class="panel-header">
-            <h2 class="panel-title"><i class="fas fa-list" aria-hidden="true"></i> Mes disponibilités enregistrées</h2>
-            <span class="badge-count">{{ creneaux|length }} disponibilité(s)</span>
+            <h2 class="panel-title"><i class="fas fa-list" aria-hidden="true"></i> {{ 'Mes disponibilités enregistrées'|trans }}</h2>
+            <span class="badge-count">{{ creneaux|length }} {{ 'disponibilité(s)'|trans }}</span>
         </div>
 
         {% embed 'components/_tableau.html.twig' with {
             elements: creneaux,
-            colonnes: ['Date', 'Horaires', 'Statut'],
+            colonnes: ['Date'|trans, 'Horaires'|trans, 'Statut'|trans],
             vide: {
                 icone: 'calendar-times',
-                message: 'Aucune disponibilité enregistrée.',
-                conseil: 'Ajoutez vos créneaux de disponibilité ci-dessus.',
+                message: 'Aucune disponibilité enregistrée.'|trans,
+                conseil: 'Ajoutez vos créneaux de disponibilité ci-dessus.'|trans,
             },
         } only %}
             {% block cellules %}
                 <td>
                     <strong>{{ element.dateDebut|date('d/m/Y') }}</strong>
-                    <div class="small text-muted">{{ element.dateDebut|date_fr('EEEE')|capitalize }}</div>
+                    <div class="small text-muted">{{ element.dateDebut|date_ecrite('EEEE')|capitalize }}</div>
                 </td>
                 <td><span class="badge bg-info">{{ element.dateDebut|date('H:i') }} - {{ element.dateFin|date('H:i') }}</span></td>
                 <td>
                     {% if element.estLibre %}
-                        <span class="badge bg-success"><i class="fas fa-check" aria-hidden="true"></i> Disponible</span>
+                        <span class="badge bg-success"><i class="fas fa-check" aria-hidden="true"></i> {{ 'Disponible'|trans }}</span>
                     {% else %}
-                        <span class="badge bg-secondary"><i class="fas fa-ban" aria-hidden="true"></i> Réservé</span>
+                        <span class="badge bg-secondary"><i class="fas fa-ban" aria-hidden="true"></i> {{ 'Réservé'|trans }}</span>
                     {% endif %}
                 </td>
             {% endblock %}
@@ -61,13 +61,13 @@
                     {{ include('components/_action.html.twig', {
                         url: path('app_medecin_disponibilite_delete', {id: element.id}),
                         jeton: 'supprimer_creneau',
-                        libelle: 'Supprimer',
+                        libelle: 'Supprimer'|trans,
                         icone: 'trash-alt',
                         classe: 'btn-danger',
-                        confirmation: 'Supprimer votre disponibilité du ' ~ element.dateDebut|date('d/m/Y à H:i') ~ ' ?',
+                        confirmation: 'Supprimer votre disponibilité du %s ?'|trans({'%s': element.dateDebut|date('d/m/Y à H:i'|trans)}),
                     }, with_context = false) }}
                 {% else %}
-                    <span class="small text-muted"><i class="fas fa-lock" aria-hidden="true"></i> Réservé</span>
+                    <span class="small text-muted"><i class="fas fa-lock" aria-hidden="true"></i> {{ 'Réservé'|trans }}</span>
                 {% endif %}
             {% endblock %}
         {% endembed %}

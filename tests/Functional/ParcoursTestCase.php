@@ -2,9 +2,11 @@
 
 namespace App\Tests\Functional;
 
+use App\Enum\Langue;
 use App\Entity\User;
 use App\Tests\Integration\IntegrationTestCase;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
+use Symfony\Component\BrowserKit\Cookie;
 use Symfony\Component\Mime\Email;
 
 abstract class ParcoursTestCase extends IntegrationTestCase
@@ -14,6 +16,7 @@ abstract class ParcoursTestCase extends IntegrationTestCase
     protected function setUp(): void
     {
         $this->navigateur = self::createClient();
+        $this->navigateur->getCookieJar()->set(new Cookie(Langue::TEMOIN, Langue::Francais->value));
         parent::setUp();
     }
 

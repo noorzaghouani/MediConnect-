@@ -2,6 +2,7 @@
 
 namespace App\Controller\Medecin;
 
+use Symfony\Component\Translation\TranslatableMessage;
 use App\Entity\Disponibilite;
 use App\Entity\Medecin;
 use App\Form\Model\PlageHoraire;
@@ -33,7 +34,7 @@ class DisponibiliteController extends AbstractController
 
         if ($formulaire->isSubmitted() && $formulaire->isValid()) {
             $crees = $service->ouvrir($medecin, $plage);
-            $this->addFlash('success', \sprintf('%d créneau(x) créé(s) avec succès', $crees));
+            $this->addFlash('success', new TranslatableMessage('%d créneau(x) créé(s) avec succès', ['%d' => $crees]));
 
             return $this->redirectToRoute('app_medecin_disponibilites');
         }

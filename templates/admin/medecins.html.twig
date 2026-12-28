@@ -1,5 +1,5 @@
 {% extends 'admin/_liste_comptes.html.twig' %}
 
-{% set typeCompte = 'Médecin' %}
-{% set exempleRecherche = 'Recherche par nom, email, spécialité...' %}
-{% set champs = {nom: 'Nom complet', specialite: 'Spécialité', email: 'Email', telephone: 'Téléphone'} %}
+{% set typeCompte = 'Médecin'|trans %}
+{% set exempleRecherche = 'Recherche par nom, email, spécialité...'|trans %}
+{% set champs = {nom: 'Nom complet'|trans, specialite: 'Spécialité'|trans, email: 'Email'|trans, telephone: 'Téléphone'|trans} %}

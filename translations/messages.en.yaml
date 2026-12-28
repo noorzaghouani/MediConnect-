@@ -1,0 +1,454 @@
+'(%s en attente)': '(%s pending)'
+'-- Choisir Spécialité --': '-- Choose a speciality --'
+'-- Choisir un patient --': '-- Choose a patient --'
+Accueil: Home
+'Accès refusé': 'Access denied'
+Actions: Actions
+Administrateur: Administrator
+'Adresse email': 'Email address'
+'Adresse Email': 'Email address'
+'Afficher le mot de passe': 'Show password'
+Ajouter: Add
+'Ajouter un médicament': 'Add a medication'
+'Ajouter une disponibilité': 'Add availability'
+'Ajoutez vos analyses et vos radios : vos médecins les verront dans votre dossier.': 'Add your test results and X-rays: your doctors will see them in your record.'
+'Ajoutez vos créneaux de disponibilité ci-dessus.': 'Add your available time slots above.'
+'Ajouté le': 'Added on'
+Allergies: Allergies
+'Allergies médicamenteuses, alimentaires...': 'Drug or food allergies...'
+'Analyse & Statistiques': 'Analytics & statistics'
+Anamnèse: 'Patient history'
+Annuler: Cancel
+Aperçu: Preview
+Approuver: Approve
+'Au moins 12 caractères, sans mot facile à deviner': 'At least 12 characters, with no easy-to-guess word'
+Aucun: None
+'Aucun compte pour le moment.': 'No accounts yet.'
+'Aucun créneau disponible pour cette date.': 'No time slot available for this date.'
+'Aucun créneau disponible pour cette date et cette spécialité.': 'No time slot available for this date and speciality.'
+'Aucun patient pour le moment.': 'No patients yet.'
+'Aucun rendez-vous confirmé pour le moment.': 'No confirmed appointments yet.'
+'Aucun rendez-vous prévu.': 'No upcoming appointments.'
+'Aucun résultat pour cette recherche.': 'No results for this search.'
+'Aucune consultation enregistrée': 'No consultations recorded'
+"Aucune demande d'inscription en attente.": 'No pending registration requests.'
+'Aucune demande en attente.': 'No pending requests.'
+'Aucune disponibilité enregistrée.': 'No availability recorded.'
+'Aucune ordonnance prescrite.': 'No prescriptions issued.'
+'Aucune ordonnance trouvée.': 'No prescriptions found.'
+Bienvenue: Welcome
+"Bienvenue dans l'espace Médecin": "Welcome to the doctor's area"
+'Bienvenue, %s': 'Welcome, %s'
+Bilan: Assessment
+"Ce lien est valable 1 heure et ne sert qu'une fois.": 'This link is valid for 1 hour and can only be used once.'
+'Ce lien est valable 24 heures.': 'This link is valid for 24 hours.'
+"Ce patient n'a pas encore ajouté de document.": 'This patient has not added any documents yet.'
+"Cet email est automatique : inutile d'y répondre.": 'This is an automated email: no need to reply.'
+"Cette ancienne ordonnance est un texte libre. Reportez-la en lignes : le texte sera remplacé à l'enregistrement.": 'This older prescription is free text. Enter it line by line: the text will be replaced when you save.'
+"Cette page n'existe pas ou n'existe plus.": 'This page does not exist or no longer exists.'
+'Changer Mot de Passe': 'Change password'
+'Chercher Médecin': 'Find a doctor'
+'Choisir un mot de passe': 'Choose a password'
+'Code reçu par email': 'Code received by email'
+'Code à 6 chiffres': '6-digit code'
+'Commencer maintenant': 'Get started'
+'Compte créé': 'Account created'
+Confirmation: 'Confirm password'
+Confirmer: Confirm
+'Confirmer ce rendez-vous ?': 'Confirm this appointment?'
+'Confirmer le mot de passe': 'Confirm password'
+'Confirmer mon adresse': 'Confirm my address'
+"Connectez-vous avec votre mot de passe habituel. S'il vous échappe, choisissez « Mot de passe oublié » sur la page de connexion.": 'Log in with your usual password. If you cannot remember it, choose “Forgot password” on the login page.'
+'Connectez-vous pour accéder à votre espace de consultation': 'Log in to access your consultation area'
+Connexion: 'Log in'
+'Constantes Vitales': 'Vital signs'
+'Consultations par Jour': 'Consultations per day'
+Consulter: Consult
+'Consultez un médecin qualifié en quelques minutes, où que vous soyez.': 'See a qualified doctor in minutes, wherever you are.'
+"Créer l'Ordonnance": 'Create prescription'
+'Créer les créneaux': 'Create time slots'
+'Créer mon compte': 'Create my account'
+'Créer une ordonnance pour un patient': 'Create a prescription for a patient'
+'Créer votre compte': 'Create your account'
+'Créneaux de %s minutes': '%s-minute time slots'
+'Créneaux disponibles le': 'Time slots available on'
+'Dashboard Médecin': 'Doctor dashboard'
+'Dashboard Patient': 'Patient dashboard'
+Date: Date
+'Date :': 'Date:'
+'Date RDV': 'Appointment date'
+'Date de création': 'Created on'
+'Date de naissance': 'Date of birth'
+Demandes: Requests
+"Demandes d'Inscription": 'Registration requests'
+"Demandes d'Inscription Médecin": 'Doctor registration requests'
+'Demandes en attente': 'Pending requests'
+Diagnostic: Diagnosis
+'Diagnostic médical détaillé': 'Detailed medical diagnosis'
+Diplôme: Diploma
+'Diplôme médical': 'Medical diploma'
+Disponibilités: Availability
+'Disponibilités - %s': 'Availability - %s'
+Disponible: Available
+Documents: Documents
+'Donnez votre adresse : vous recevrez un email pour en choisir un nouveau': 'Enter your address: you will receive an email to choose a new one'
+Dossier: Record
+'Dossier Médical': 'Medical record'
+'Dossier créé le': 'Record created on'
+Durée: Duration
+'Durée (jours)': 'Duration (days)'
+'Durée :': 'Duration:'
+Déconnexion: 'Log out'
+Déplacer: Reschedule
+'Déplacer le rendez-vous - %s': 'Reschedule the appointment - %s'
+Désactiver: Deactivate
+'Désactiver le compte de %s ? Ses rendez-vous à venir seront annulés. Son historique médical est conservé.': 'Deactivate the account of %s? Their upcoming appointments will be cancelled. Their medical history is kept.'
+Désactivé: Deactivated
+'Détails %s': '%s details'
+"EEEE d MMMM y 'à' HH:mm": "EEEE d MMMM y 'at' HH:mm"
+Email: Email
+Enregistrer: Save
+'Enregistrer Tout': 'Save all'
+'Enregistrer la Consultation': 'Save consultation'
+'Enregistrer les Modifications': 'Save changes'
+'Enregistrer une nouvelle consultation médicale': 'Record a new medical consultation'
+'Entrez votre adresse email': 'Enter your email address'
+'Essayez une autre date ou spécialité.': 'Try another date or speciality.'
+'Ex : 09:00': 'E.g. 09:00'
+'Ex : 17:20': 'E.g. 17:20'
+'Ex : Ahmed': 'E.g. Ahmed'
+'Ex : Analyse de sang': 'E.g. blood test'
+'Ex : Benali': 'E.g. Benali'
+'Ex: Consultation de suivi, Douleurs abdominales...': 'E.g. follow-up visit, abdominal pain...'
+'FC : %s bpm': 'HR: %s bpm'
+Fermer: Close
+Fichier: File
+'Fièvre, toux, fatigue, maux de tête...': 'Fever, cough, tiredness, headache...'
+'Filtrer par nom de patient...': 'Filter by patient name...'
+'Filtrer par nom, email, téléphone...': 'Filter by name, email, phone...'
+'Formats acceptés : PDF, JPG, PNG (%d Mo maximum)': 'Accepted formats: PDF, JPG, PNG (%d MB maximum)'
+Fréquence: Frequency
+'Fréquence :': 'Frequency:'
+'Fréquence cardiaque': 'Heart rate'
+Genre: Gender
+'Gérer et consulter les ordonnances prescrites': 'Manage and view issued prescriptions'
+'Gérez vos créneaux de disponibilité pour les rendez-vous': 'Manage your available time slots for appointments'
+'Gérez vos patients et accédez à leur historique médical.': 'Manage your patients and view their medical history.'
+'Heure de début': 'Start time'
+'Heure de fin': 'End time'
+'Historique des Consultations': 'Consultation history'
+Horaires: Hours
+"Il est valable %s minutes. Ne le donnez à personne, même à quelqu'un qui dit travailler pour MediConnect.": 'It is valid for %s minutes. Do not give it to anyone, even someone who says they work for MediConnect.'
+Imprimer: Print
+'Informations Personnelles': 'Personal information'
+Inscription: 'Sign up'
+"L'administrateur a validé votre diplôme. Vous pouvez maintenant ouvrir vos créneaux et recevoir des patients.": 'The administrator has approved your diploma. You can now open your time slots and see patients.'
+"L'administrateur vérifie votre diplôme et validera votre inscription sous peu.": 'The administrator is checking your diploma and will approve your registration shortly.'
+"L'erreur a été enregistrée. Réessayez dans quelques instants.": 'The error has been logged. Please try again in a few moments.'
+"L'historique de vos consultations apparaîtra ici.": 'Your consultation history will appear here.'
+"L'historique des consultations apparaîtra ici.": 'The consultation history will appear here.'
+"Le mot de passe de votre compte MediConnect vient d'être changé. Si c'est bien vous, tout va bien.": 'The password of your MediConnect account has just been changed. If it was you, all is well.'
+'Le mot de passe doit contenir au moins 12 caractères.': 'The password must be at least 12 characters long.'
+'Le téléphone doit être un numéro tunisien, par exemple +216 20 123 456.': 'The phone number must be a Tunisian number, for example +216 20 123 456.'
+'Liste des %ss': '%s list'
+'Liste des ordonnances': 'Prescription list'
+'Me connecter': 'Log in'
+'Menu principal': 'Main menu'
+'Mes Disponibilités': 'My availability'
+'Mes Ordonnances': 'My prescriptions'
+'Mes Patients': 'My patients'
+'Mes Rendez-vous': 'My appointments'
+'Mes disponibilités enregistrées': 'My saved availability'
+Modifier: Edit
+"Modifier l'Ordonnance": 'Edit prescription'
+'Mon Dossier Médical': 'My medical record'
+'Mot de passe': Password
+'Mot de passe actuel': 'Current password'
+'Mot de passe oublié': 'Forgot password'
+'Mot de passe oublié ?': 'Forgot password?'
+'Motif de consultation': 'Reason for the consultation'
+Médecin: Doctor
+'Médecin généraliste': 'General practitioner'
+'Médecin non spécifié': 'Doctor not specified'
+Médecins: Doctors
+'Médecins vérifiés': 'Verified doctors'
+Médicament: Medication
+'Médicaments Prescrits': 'Prescribed medications'
+Nom: 'Last name'
+'Nom complet': 'Full name'
+'Nombre de consultations sur les sept derniers jours': 'Number of consultations over the last seven days'
+'Nombre de médecins vérifiés par spécialité': 'Number of verified doctors per speciality'
+'Non renseigné': 'Not provided'
+'Non renseignée': 'Not provided'
+'Notre Priorité': 'Our Priority'
+'Nouveau mot de passe': 'New password'
+'Nouvelle Consultation': 'New consultation'
+'Nouvelle Ordonnance': 'New prescription'
+'N° Ordonnance :': 'Prescription no.:'
+'Né(e) le': 'Born on'
+'ORDONNANCE MÉDICALE': 'MEDICAL PRESCRIPTION'
+Observations: Observations
+'Observations & Recommandations': 'Observations & recommendations'
+'Observations complémentaires, recommandations...': 'Additional observations, recommendations...'
+Ordonnance: Prescription
+'Ordonnance créée le': 'Prescription created on'
+Ordonnances: Prescriptions
+'Ordonnances prescrites': 'Issued prescriptions'
+'Ouverture de votre espace': 'Your area opens'
+Page: Page
+'Page introuvable': 'Page not found'
+'Pages de résultats': 'Result pages'
+'Par exemple 120/80': 'For example 120/80'
+Patient: Patient
+Patients: Patients
+'Patients suivis': 'Patients followed'
+Posologie: Dosage
+'Posologie :': 'Dosage:'
+'Prendre RDV': 'Book appointment'
+'Prendre Rendez-vous': 'Book an appointment'
+Prescription: Prescription
+Prescrite: Issued
+Précédent: Previous
+Prénom: 'First name'
+"Recevoir l'email": 'Send me the email'
+'Recherche par nom, email, spécialité...': 'Search by name, email, speciality...'
+Rechercher: Search
+'Recherchez un rendez-vous': 'Search for an appointment'
+Refuser: Decline
+'Refuser la demande de %s ? Son compte et son diplôme seront supprimés.': 'Reject the request of %s? Their account and diploma will be deleted.'
+'Refuser le rendez-vous de %s ? Le créneau redeviendra libre.': 'Decline the appointment of %s? The time slot will be free again.'
+Rejeter: Reject
+'Rejoignez notre plateforme de consultation médicale': 'Join our medical consultation platform'
+'Rendez-vous confirmés': 'Confirmed appointments'
+'Renvoyer le code': 'Resend the code'
+'Reprendre rendez-vous ?': 'Book again?'
+Retour: Back
+"Retour à l'accueil": 'Back to the home page'
+Réactiver: Reactivate
+'Réalisé par': 'Made by'
+'Répartition Spécialités': 'Breakdown by speciality'
+Réserver: Book
+Réservé: Booked
+"S'inscrire": 'Sign up'
+'Saisir votre email ici': 'Your email'
+'Saisir votre mdp ici': 'Your password'
+'Saisir votre nom ici': 'Your last name'
+'Saisir votre prénom ici': 'Your first name'
+'Se connecter': 'Log in'
+'Se déconnecter': 'Log out'
+"Si ce n'est pas vous, choisissez tout de suite « Mot de passe oublié » sur la page de connexion.": 'If it was not you, choose “Forgot password” on the login page right away.'
+"Si ce n'est pas vous, prévenez tout de suite l'administrateur de MediConnect.": 'If it was not you, tell the MediConnect administrator right away.'
+'Si le bouton ne marche pas, copiez cette adresse dans votre navigateur :': 'If the button does not work, copy this address into your browser:'
+"Si vous n'avez pas demandé ce code, quelqu'un connaît peut-être votre mot de passe : changez-le.": 'If you did not ask for this code, someone may know your password: change it.'
+"Si vous n'êtes pas à l'origine de cette demande, ignorez cet email : rien ne change.": 'If you did not make this request, ignore this email: nothing changes.'
+'Signature du médecin': "Doctor's signature"
+Spécialité: Speciality
+'Spécialité (Assignation)': 'Speciality (assignment)'
+'Spécialité de %s': 'Speciality of %s'
+'Spécialité médicale': 'Medical speciality'
+Statistiques: Statistics
+Statut: Status
+Suivant: Next
+Supprimer: Delete
+'Supprimer définitivement « %s » ?': 'Permanently delete “%s”?'
+"Supprimer l'ordonnance de %patient% du %date% ?": 'Delete the prescription of %patient% dated %date%?'
+'Supprimer votre disponibilité du %s ?': 'Delete your availability on %s?'
+Symptômes: Symptoms
+'Sélectionnez une date et une spécialité pour voir les créneaux disponibles.': 'Select a date and a speciality to see the available time slots.'
+'Sélectionnez votre spécialité': 'Select your speciality'
+Température: Temperature
+'Température : %s °C': 'Temperature: %s °C'
+'Tension : %s mmHg': 'Blood pressure: %s mmHg'
+'Tension artérielle': 'Blood pressure'
+Titre: Title
+'Total Consultations': 'Total consultations'
+'Total Médecins': 'Total doctors'
+'Total Patients': 'Total patients'
+'Toutes les spécialités': 'All specialities'
+'Trouver un Médecin': 'Find a doctor'
+'Type de compte': 'Account type'
+Télécharger: Download
+Téléphone: Phone
+'Un code vient de partir vers %s. Il est valable 10 minutes.': 'A code has just been sent to %s. It is valid for 10 minutes.'
+"Un compte MediConnect vient d'être créé avec cette adresse. Pour l'ouvrir, cliquez sur le bouton, puis connectez-vous avec votre mot de passe.": 'A MediConnect account has just been created with this address. To open it, click the button, then log in with your password.'
+'Un email vous préviendra : revenez alors sur cette page ou reconnectez-vous.': 'An email will let you know: then come back to this page or log in again.'
+"Un nouveau mot de passe vient d'être demandé sur MediConnect pour cette adresse, mais aucun compte actif ne l'utilise.": 'A new password has just been requested on MediConnect for this address, but no active account uses it.'
+'Un patient apparaît ici dès que vous confirmez son premier rendez-vous.': 'A patient appears here as soon as you confirm their first appointment.'
+'Une erreur est survenue': 'Something went wrong'
+"Une inscription vient d'être demandée sur MediConnect avec cette adresse, mais elle a déjà un compte.": 'Someone has just tried to sign up on MediConnect with this address, but it already has an account.'
+Valider: Confirm
+'Voici le code à entrer sur MediConnect :': 'Here is the code to enter on MediConnect:'
+Voir: View
+'Voir Dossier': 'View record'
+'Voir mes rendez-vous': 'View my appointments'
+'Votre Santé,': 'Your Health,'
+'Votre Santé, Notre Priorité': 'Your Health, Our Priority'
+"Votre compte MediConnect utilise maintenant une autre adresse. Vous ne recevrez plus d'email ici. Si c'est bien vous, tout va bien.": 'Your MediConnect account now uses another address. You will not receive emails here any more. If it was you, all is well.'
+'Votre compte a peut-être été créé avec une autre adresse : essayez avec elle.': 'Your account may have been created with another address: try that one.'
+'Votre compte médecin doit être validé par un administrateur.': 'Your doctor account must be approved by an administrator.'
+"Votre compte n'a pas accès à cette page.": 'Your account does not have access to this page.'
+'Votre dossier est plein : supprimez un document pour en ajouter un autre.': 'Your record is full: delete a document to add another one.'
+'Votre inscription est bien enregistrée.': 'Your registration has been recorded.'
+'Voulez-vous réserver ce rendez-vous avec %medecin% le %date% ?': 'Do you want to book this appointment with %medecin% on %date%?'
+'Voulez-vous vraiment annuler le rendez-vous avec %s ?': 'Do you really want to cancel the appointment with %s?'
+'Vous avez déjà un compte ?': 'Already have an account?'
+"Vous avez oublié le mot de passe de votre compte MediConnect ? Ce bouton permet d'en choisir un autre.": 'Forgot the password of your MediConnect account? This button lets you choose a new one.'
+"Vous l'avez retrouvé ?": 'Remembered it?'
+"Vous n'avez pas de compte ?": "Don't have an account?"
+"Vous n'avez rien reçu ?": 'Nothing received?'
+'Vérification du diplôme': 'Diploma check'
+'Vérification en attente': 'Verification pending'
+'Vérification en cours': 'Verification in progress'
+'Vérifiez vos emails': 'Check your emails'
+"aujourd'hui": today
+consultation(s): consultation(s)
+'d/m/Y à H:i': 'd/m/Y \a\t H:i'
+disponibilité(s): 'availability slot(s)'
+document(s): document(s)
+jour: day
+jours: days
+ordonnance(s): prescription(s)
+'Éditer Profil': 'Edit profile'
+'Éditer Profil & Sécurité': 'Edit profile & security'
+'Le compte de %s est désactivé. Rendez-vous à venir annulés : %d.': 'The account of %s has been deactivated. Upcoming appointments cancelled: %d.'
+'Le compte de %s est réactivé.': 'The account of %s has been reactivated.'
+'Médecin validé avec succès.': 'Doctor approved.'
+'Demande médecin refusée et supprimée.': 'Doctor request rejected and deleted.'
+'Votre nouvelle adresse email est enregistrée.': 'Your new email address has been saved.'
+"Un email vient de partir vers %s. Ouvrez le lien qu'il contient pour activer votre compte.": 'An email has just been sent to %s. Open the link it contains to activate your account.'
+"L'email de confirmation n'a pas pu partir. Connectez-vous dans quelques minutes pour en recevoir un autre.": 'The confirmation email could not be sent. Log in in a few minutes to receive another one.'
+"Ce lien n'est plus valable. Connectez-vous pour en recevoir un autre.": 'This link is no longer valid. Log in to receive another one.'
+'Merci ! Connectez-vous pour ouvrir votre compte.': 'Thank you! Log in to open your account.'
+'La consultation a été enregistrée avec succès.': 'The consultation has been saved.'
+'%d créneau(x) créé(s) avec succès': '%d time slot(s) created'
+'Disponibilité supprimée avec succès': 'Availability deleted'
+'Ordonnance créée avec succès.': 'Prescription created.'
+'Ordonnance modifiée avec succès.': 'Prescription updated.'
+'Ordonnance supprimée avec succès.': 'Prescription deleted.'
+'Rendez-vous confirmé avec succès.': 'Appointment confirmed.'
+'Rendez-vous refusé.': 'Appointment declined.'
+"Un email vient de partir vers %s. Suivez ce qu'il indique pour choisir un nouveau mot de passe.": 'An email has just been sent to %s. Follow its instructions to choose a new password.'
+"L'email n'a pas pu partir. Réessayez dans quelques minutes.": 'The email could not be sent. Try again in a few minutes.'
+"Ce lien n'est plus valable. Demandez-en un autre.": 'This link is no longer valid. Ask for another one.'
+'Votre mot de passe est changé. Connectez-vous.': 'Your password has been changed. Log in.'
+'Document ajouté à votre dossier.': 'Document added to your record.'
+'Document supprimé.': 'Document deleted.'
+'Votre demande de rendez-vous a été envoyée. En attente de confirmation.': 'Your appointment request has been sent. Awaiting confirmation.'
+'Votre rendez-vous est déplacé. En attente de confirmation.': 'Your appointment has been rescheduled. Awaiting confirmation.'
+'Rendez-vous annulé avec succès.': 'Appointment cancelled.'
+'Profil mis à jour avec succès !': 'Profile updated!'
+"Votre adresse email n'a pas été changée : aucun email n'a pu partir vers la nouvelle.": 'Your email address has not been changed: no email could be sent to the new one.'
+'Un nouveau code est parti. Seul le dernier reçu fonctionne.': 'A new code has been sent. Only the latest one works.'
+'Votre session a expiré.': 'Your session has expired.'
+'Token de sécurité invalide.': 'Invalid security token.'
+'Trop de tentatives. Réessayez dans %d minute%s.': 'Too many attempts. Try again in %d minute%s.'
+'Ce code a expiré. Demandez-en un nouveau.': 'This code has expired. Ask for a new one.'
+'Code incorrect.': 'Incorrect code.'
+"L'email n'a pas pu être envoyé. Réessayez dans quelques minutes.": 'The email could not be sent. Try again in a few minutes.'
+'Choisissez la spécialité du médecin avant de le valider.': "Choose the doctor's speciality before approving."
+'Action impossible : ce rendez-vous ne peut pas être déplacé.': 'Not possible: this appointment cannot be rescheduled.'
+"Action impossible : l'heure de ce rendez-vous est passée ou déjà occupée.": 'Not possible: the time of this appointment has passed or is already taken.'
+'Action impossible : ce rendez-vous a le statut « %s ».': 'Not possible: this appointment has the status “%s”.'
+'Ce médecin est déjà validé : désactivez son compte au lieu de le refuser.': 'This doctor is already approved: deactivate the account instead of rejecting it.'
+'Le dernier administrateur actif ne peut pas être désactivé.': 'The last active administrator cannot be deactivated.'
+'Une consultation ne peut être saisie que pour un rendez-vous confirmé, à partir de son heure.': 'A consultation can only be recorded for a confirmed appointment, from its start time.'
+'Une plage horaire dure au moins %d minutes.': 'A time range lasts at least %d minutes.'
+'Vos créneaux sont déjà ouverts sur cette plage horaire.': 'Your time slots are already open for this time range.'
+"Ces créneaux viennent déjà d'être créés.": 'These time slots have just been created.'
+"Ce créneau est réservé : annulez d'abord le rendez-vous.": 'This time slot is booked: cancel the appointment first.'
+'Votre dossier contient déjà %d documents.': 'Your record already contains %d documents.'
+'Un compte avec cet email existe déjà.': 'An account with this email already exists.'
+'Il existe déjà un compte avec cette adresse email.': 'An account with this email address already exists.'
+"Ce créneau n'est plus disponible.": 'This time slot is no longer available.'
+'Vous avez déjà %d rendez-vous à venir.': 'You already have %d upcoming appointments.'
+'Vous avez déjà un rendez-vous à cette heure.': 'You already have an appointment at this time.'
+'Votre code de connexion': 'Your login code'
+'Confirmez votre nouvelle adresse': 'Confirm your new address'
+'Rendez-vous confirmé': 'Appointment confirmed'
+'Rappel de votre rendez-vous': 'Appointment reminder'
+'Rendez-vous annulé': 'Appointment cancelled'
+'Rendez-vous déplacé': 'Appointment rescheduled'
+'Votre compte médecin est validé': 'Your doctor account is approved'
+'Vous avez déjà un compte': 'You already have an account'
+'Confirmez votre adresse': 'Confirm your address'
+'Aucun compte à cette adresse': 'No account at this address'
+'Choisissez un nouveau mot de passe': 'Choose a new password'
+'Votre mot de passe a été changé': 'Your password has been changed'
+'Votre adresse email a été changée': 'Your email address has been changed'
+'%s vous attend :': '%s is expecting you:'
+'%s ne peut pas vous recevoir :': '%s cannot see you:'
+'Le rendez-vous avec %s est annulé :': 'The appointment with %s is cancelled:'
+'Le rendez-vous avec %s est déplacé :': 'The appointment with %s has been rescheduled:'
+'Un empêchement ? Annulez ou déplacez ce rendez-vous dans votre espace.': 'Cannot make it? Cancel or reschedule this appointment in your area.'
+'Vous pouvez choisir un autre créneau dans votre espace.': 'You can choose another time slot in your area.'
+'Ce créneau est de nouveau libre.': 'This time slot is free again.'
+'Cette nouvelle date attend votre confirmation.': 'This new date is awaiting your confirmation.'
+Homme: Male
+Femme: Female
+'En attente': Pending
+Confirmé: Confirmed
+Annulé: Cancelled
+Terminé: Completed
+Allergologie: Allergology
+Anesthésiologie: Anaesthesiology
+Cardiologie: Cardiology
+'Chirurgie générale': 'General surgery'
+Dermatologie: Dermatology
+Endocrinologie: Endocrinology
+Gastro-entérologie: Gastroenterology
+Gériatrie: Geriatrics
+Gynécologie: Gynaecology
+Hématologie: Haematology
+Infectiologie: 'Infectious diseases'
+'Médecine générale': 'General medicine'
+'Médecine interne': 'Internal medicine'
+Néphrologie: Nephrology
+Neurologie: Neurology
+Oncologie: Oncology
+Ophtalmologie: Ophthalmology
+Orthopédie: Orthopaedics
+'Oto-rhino-laryngologie (ORL)': 'Ear, nose and throat (ENT)'
+Pédiatrie: Paediatrics
+Pneumologie: Pulmonology
+Psychiatrie: Psychiatry
+Radiologie: Radiology
+Rhumatologie: Rheumatology
+Urologie: Urology
+'Paracétamol 500mg': 'Paracetamol 500mg'
+'Paracétamol 1000mg': 'Paracetamol 1000mg'
+'Ibuprofène 200mg': 'Ibuprofen 200mg'
+'Ibuprofène 400mg': 'Ibuprofen 400mg'
+'Amoxicilline 500mg': 'Amoxicillin 500mg'
+'Amoxicilline 1g': 'Amoxicillin 1g'
+'Oméprazole 20mg': 'Omeprazole 20mg'
+'Oméprazole 40mg': 'Omeprazole 40mg'
+'Azithromycine 250mg': 'Azithromycin 250mg'
+'Azithromycine 500mg': 'Azithromycin 500mg'
+'Dexaméthasone 4mg': 'Dexamethasone 4mg'
+'Cétirizine 10mg': 'Cetirizine 10mg'
+'Metformine 500mg': 'Metformin 500mg'
+'Metformine 1000mg': 'Metformin 1000mg'
+'Atorvastatine 10mg': 'Atorvastatin 10mg'
+'Atorvastatine 20mg': 'Atorvastatin 20mg'
+'1/4 comprimé': '1/4 tablet'
+'1/2 comprimé': '1/2 tablet'
+'1 comprimé': '1 tablet'
+'2 comprimés': '2 tablets'
+'3 comprimés': '3 tablets'
+'1 gélule': '1 capsule'
+'2 gélules': '2 capsules'
+'1 cuillère à café': '1 teaspoon'
+'1 cuillère à soupe': '1 tablespoon'
+'1 fois par jour': 'Once a day'
+'2 fois par jour': 'Twice a day'
+'3 fois par jour': '3 times a day'
+'4 fois par jour': '4 times a day'
+'Le matin': 'In the morning'
+'Le soir': 'In the evening'
+'Matin et soir': 'Morning and evening'
+'Avant les repas': 'Before meals'
+'Pendant les repas': 'With meals'
+'Après les repas': 'After meals'
+'Au coucher': 'At bedtime'
+'Si besoin (max 3x/jour)': 'As needed (max 3x/day)'
+'Si besoin (max 4x/jour)': 'As needed (max 4x/day)'

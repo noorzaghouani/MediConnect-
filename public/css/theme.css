@@ -203,3 +203,26 @@ h1, h2, h3, h4 {
 .modal-body {
     padding: 25px;
 }
+
+.langues {
+    display: inline-flex;
+    gap: 2px;
+    padding: 3px;
+    background: var(--gray-100);
+    border-radius: 50px;
+}
+
+.langues button {
+    padding: 4px 12px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--navy);
+    background: transparent;
+    border: 0;
+    border-radius: 50px;
+}
+
+.langues button[aria-pressed="true"] {
+    color: white;
+    background: var(--primary-teal);
+}

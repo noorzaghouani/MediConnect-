@@ -11,6 +11,7 @@
 !src
 !symfony.lock
 !templates
+!translations
 bin/phpunit
 config/reference.php
 public/_essai

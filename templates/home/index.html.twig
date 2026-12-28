@@ -1,6 +1,6 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}MediConnect - Votre Santé, Notre Priorité{% endblock %}
+{% block title %}MediConnect - {{ 'Votre Santé, Notre Priorité'|trans }}{% endblock %}
 
 {% block stylesheets %}
     <link rel="stylesheet" href="{{ asset('css/vitrine.css') }}">
@@ -12,19 +12,20 @@
 {% block body %}
     <header class="barre">
         <a href="{{ path('app_home') }}" class="logo"><i class="fas fa-stethoscope" aria-hidden="true"></i> MediConnect</a>
-        <nav aria-label="Menu principal">
-            <a href="{{ path('app_login') }}" class="bouton-rond">Connexion</a>
-            <a href="{{ path('app_register') }}" class="bouton-rond plein">Inscription</a>
+        <nav aria-label="{{ 'Menu principal'|trans }}">
+            {{ include('components/_langues.html.twig') }}
+            <a href="{{ path('app_login') }}" class="bouton-rond">{{ 'Connexion'|trans }}</a>
+            <a href="{{ path('app_register') }}" class="bouton-rond plein">{{ 'Inscription'|trans }}</a>
         </nav>
     </header>
 
     <main class="hero">
         <div class="hero-texte">
-            <h1>Votre Santé, <span>Notre Priorité</span></h1>
-            <p>Consultez un médecin qualifié en quelques minutes, où que vous soyez.</p>
-            <a href="{{ path('app_register') }}" class="bouton-rond">Commencer maintenant</a>
+            <h1>{{ 'Votre Santé,'|trans }} <span>{{ 'Notre Priorité'|trans }}</span></h1>
+            <p>{{ 'Consultez un médecin qualifié en quelques minutes, où que vous soyez.'|trans }}</p>
+            <a href="{{ path('app_register') }}" class="bouton-rond">{{ 'Commencer maintenant'|trans }}</a>
         </div>
     </main>
 
-    <footer class="pied">Réalisé par <strong>Nour ZAGHOUANI</strong></footer>
+    <footer class="pied">{{ 'Réalisé par'|trans }} <strong>Nour ZAGHOUANI</strong></footer>
 {% endblock %}

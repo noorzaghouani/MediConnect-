@@ -3,6 +3,7 @@
 namespace App\Service;
 
 use App\Entity\User;
+use App\Enum\Langue;
 use App\Exception\RegleMetierException;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
@@ -32,6 +33,14 @@ final readonly class ProfilService
         }
 
         return $demandee === $actuelle ? null : $demandee;
+    }
+
+    public function changerLangue(User $compte, Langue $langue): void
+    {
+        if ($compte->getLangue() !== $langue) {
+            $compte->setLangue($langue);
+            $this->entityManager->flush();
+        }
     }
 
     public function abandonner(User $compte): void

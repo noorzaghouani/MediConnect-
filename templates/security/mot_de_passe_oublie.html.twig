@@ -1,17 +1,17 @@
 {% extends 'carte.html.twig' %}
 
-{% set titre = 'Mot de passe oublié' %}
-{% set sousTitre = 'Donnez votre adresse : vous recevrez un email pour en choisir un nouveau' %}
+{% set titre = 'Mot de passe oublié'|trans %}
+{% set sousTitre = 'Donnez votre adresse : vous recevrez un email pour en choisir un nouveau'|trans %}
 {% set image = 'images/log.png' %}
 
-{% block title %}MediConnect - Mot de passe oublié{% endblock %}
+{% block title %}MediConnect - {{ 'Mot de passe oublié'|trans }}{% endblock %}
 
 {% block formulaire %}
     {{ form_start(formulaire) }}
         {{ form_errors(formulaire) }}
         {{ form_row(formulaire.email) }}
-        <button type="submit" class="btn btn-primary w-100">Recevoir l'email</button>
+        <button type="submit" class="btn btn-primary w-100">{{ "Recevoir l'email"|trans }}</button>
     {{ form_end(formulaire) }}
 
-    <p class="carte-lien">Vous l'avez retrouvé ? <a href="{{ path('app_login') }}">Se connecter</a></p>
+    <p class="carte-lien">{{ "Vous l'avez retrouvé ?"|trans }} <a href="{{ path('app_login') }}">{{ 'Se connecter'|trans }}</a></p>
 {% endblock %}

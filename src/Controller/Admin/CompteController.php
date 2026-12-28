@@ -2,6 +2,7 @@
 
 namespace App\Controller\Admin;
 
+use Symfony\Component\Translation\TranslatableMessage;
 use App\Entity\Medecin;
 use App\Entity\User;
 use App\Service\CompteService;
@@ -18,10 +19,9 @@ class CompteController extends AbstractController
     public function desactiver(User $compte, CompteService $comptes): Response
     {
         $annules = $comptes->desactiver($compte);
-        $this->addFlash('success', \sprintf(
+        $this->addFlash('success', new TranslatableMessage(
             'Le compte de %s est désactivé. Rendez-vous à venir annulés : %d.',
-            $compte->getNomComplet(),
-            $annules,
+            ['%s' => $compte->getNomComplet(), '%d' => $annules],
         ));
 
         return $this->retourListe($compte);
@@ -32,7 +32,7 @@ class CompteController extends AbstractController
     public function reactiver(User $compte, CompteService $comptes): Response
     {
         $comptes->reactiver($compte);
-        $this->addFlash('success', \sprintf('Le compte de %s est réactivé.', $compte->getNomComplet()));
+        $this->addFlash('success', new TranslatableMessage('Le compte de %s est réactivé.', ['%s' => $compte->getNomComplet()]));
 
         return $this->retourListe($compte);
     }

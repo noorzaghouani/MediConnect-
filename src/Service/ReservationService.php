@@ -97,7 +97,7 @@ final readonly class ReservationService
         );
 
         if (null === $deplace && \count($autres) >= self::ACTIFS_MAX) {
-            throw new RegleMetierException(\sprintf('Vous avez déjà %d rendez-vous à venir.', self::ACTIFS_MAX));
+            throw new RegleMetierException('Vous avez déjà %d rendez-vous à venir.', ['%d' => self::ACTIFS_MAX]);
         }
         if (array_any($autres, static fn (RendezVous $autre): bool => $autre->occupe($creneau))) {
             throw new RegleMetierException('Vous avez déjà un rendez-vous à cette heure.');

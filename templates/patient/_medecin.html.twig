@@ -8,7 +8,7 @@
         </div>
     </div>
     <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#disponibilites"
-            data-url-creneaux="{{ url|default }}" data-champs="{{ {titre: 'Disponibilités - ' ~ nom}|json_encode }}">
-        <i class="fas fa-calendar-plus" aria-hidden="true"></i> Prendre RDV
+            data-url-creneaux="{{ url|default }}" data-champs="{{ {titre: 'Disponibilités - %s'|trans({'%s': nom})}|json_encode }}">
+        <i class="fas fa-calendar-plus" aria-hidden="true"></i> {{ 'Prendre RDV'|trans }}
     </button>
 </div>

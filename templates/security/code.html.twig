@@ -1,16 +1,16 @@
 {% extends 'carte.html.twig' %}
 
-{% set titre = 'Vérifiez vos emails' %}
-{% set sousTitre = "Un code vient de partir vers #{adresse}. Il est valable 10 minutes." %}
+{% set titre = 'Vérifiez vos emails'|trans %}
+{% set sousTitre = 'Un code vient de partir vers %s. Il est valable 10 minutes.'|trans({'%s': adresse}) %}
 {% set image = 'images/log.png' %}
 
-{% block title %}MediConnect - Code reçu par email{% endblock %}
+{% block title %}MediConnect - {{ 'Code reçu par email'|trans }}{% endblock %}
 
 {% block formulaire %}
     {{ form_start(formulaire) }}
         {{ form_errors(formulaire) }}
         {{ form_row(formulaire.code) }}
         {{ form_widget(formulaire.valider) }}
-        <p class="carte-lien">Vous n'avez rien reçu ? {{ form_widget(formulaire.renvoyer) }}</p>
+        <p class="carte-lien">{{ "Vous n'avez rien reçu ?"|trans }} {{ form_widget(formulaire.renvoyer) }}</p>
     {{ form_end(formulaire) }}
 {% endblock %}

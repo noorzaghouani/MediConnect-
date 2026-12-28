@@ -2,6 +2,7 @@
 
 namespace App\Validator;
 
+use Symfony\Component\Translation\TranslatableMessage;
 use Symfony\Component\Validator\Constraints as Assert;
 
 #[\Attribute(\Attribute::TARGET_PROPERTY | \Attribute::TARGET_METHOD)]
@@ -10,9 +11,9 @@ final class FichierJoint extends Assert\Compound
     public const array EXTENSIONS = ['pdf', 'jpg', 'jpeg', 'png'];
     public const int TAILLE_MAX_MO = 5;
 
-    public static function aide(): string
+    public static function aide(): TranslatableMessage
     {
-        return \sprintf('Formats acceptés : PDF, JPG, PNG (%d Mo maximum)', self::TAILLE_MAX_MO);
+        return new TranslatableMessage('Formats acceptés : PDF, JPG, PNG (%d Mo maximum)', ['%d' => self::TAILLE_MAX_MO]);
     }
 
     public static function attributsHtml(): array

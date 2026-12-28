@@ -1,0 +1,6 @@
+<form method="post" action="{{ path('app_langue') }}" class="langues">
+    <input type="hidden" name="_token" value="{{ csrf_token('langue') }}">
+    {% for code, nom in {fr: 'Français', en: 'English'} %}
+        <button type="submit" name="langue" value="{{ code }}" lang="{{ code }}" title="{{ nom }}" aria-pressed="{{ app.locale == code ? 'true' : 'false' }}">{{ code|upper }}</button>
+    {% endfor %}
+</form>

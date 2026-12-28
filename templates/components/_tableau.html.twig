@@ -1,5 +1,5 @@
 {% if elements is empty %}
-    {% set sansResultat = {icone: 'search', message: 'Aucun résultat pour cette recherche.'} %}
+    {% set sansResultat = {icone: 'search', message: 'Aucun résultat pour cette recherche.'|trans} %}
     {{ include('components/_vide.html.twig', recherche|default ? sansResultat : vide, with_context = false) }}
 {% else %}
     <div class="table-responsive">
@@ -7,7 +7,7 @@
             <thead>
                 <tr>
                     {% for colonne in colonnes %}<th>{{ colonne }}</th>{% endfor %}
-                    <th class="text-end">Actions</th>
+                    <th class="text-end">{{ 'Actions'|trans }}</th>
                 </tr>
             </thead>
             <tbody>

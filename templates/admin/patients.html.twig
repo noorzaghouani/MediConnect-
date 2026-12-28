@@ -1,5 +1,5 @@
 {% extends 'admin/_liste_comptes.html.twig' %}
 
-{% set typeCompte = 'Patient' %}
-{% set exempleRecherche = 'Filtrer par nom, email, téléphone...' %}
-{% set champs = {nom: 'Nom complet', email: 'Email', telephone: 'Téléphone'} %}
+{% set typeCompte = 'Patient'|trans %}
+{% set exempleRecherche = 'Filtrer par nom, email, téléphone...'|trans %}
+{% set champs = {nom: 'Nom complet'|trans, email: 'Email'|trans, telephone: 'Téléphone'|trans} %}

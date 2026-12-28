@@ -1,16 +1,16 @@
 {% extends 'carte.html.twig' %}
 
-{% set titre = 'Nouveau mot de passe' %}
-{% set sousTitre = 'Au moins 12 caractères, sans mot facile à deviner' %}
+{% set titre = 'Nouveau mot de passe'|trans %}
+{% set sousTitre = 'Au moins 12 caractères, sans mot facile à deviner'|trans %}
 {% set image = 'images/log.png' %}
 
-{% block title %}MediConnect - Nouveau mot de passe{% endblock %}
+{% block title %}MediConnect - {{ 'Nouveau mot de passe'|trans }}{% endblock %}
 
 {% block formulaire %}
     {{ form_start(formulaire) }}
         {{ form_errors(formulaire) }}
         {{ form_row(formulaire.first) }}
         {{ form_row(formulaire.second) }}
-        <button type="submit" class="btn btn-primary w-100">Enregistrer</button>
+        <button type="submit" class="btn btn-primary w-100">{{ 'Enregistrer'|trans }}</button>
     {{ form_end(formulaire) }}
 {% endblock %}

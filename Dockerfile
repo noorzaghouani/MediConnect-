@@ -60,6 +60,7 @@ COPY migrations ./migrations
 COPY public ./public
 COPY src ./src
 COPY templates ./templates
+COPY translations ./translations
 COPY --from=paquets /app/vendor ./vendor
 
 RUN echo "<?php return ['APP_ENV' => 'prod', 'APP_DEBUG' => '0', 'APP_BUILD_DIR' => __DIR__.'/var/build', 'APP_CACHE_DIR' => '/tmp/cache'];" > .env.local.php \

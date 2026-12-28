@@ -1,24 +1,24 @@
 {% extends 'medecin/_espace.html.twig' %}
 
-{% set titre = "Bienvenue dans l'espace Médecin" %}
+{% set titre = "Bienvenue dans l'espace Médecin"|trans %}
 
-{% block title %}Dashboard Médecin - MediConnect{% endblock %}
+{% block title %}{{ 'Dashboard Médecin'|trans }} - MediConnect{% endblock %}
 
 {% block contenu %}
     <div class="rendez-vous">
         {{ include('medecin/_rendez_vous.html.twig', {
-            titre: 'Demandes en attente',
+            titre: 'Demandes en attente'|trans,
             icone: 'bell',
             liste: demandes,
             suivis: suivis,
-            vide: 'Aucune demande en attente.',
+            vide: 'Aucune demande en attente.'|trans,
         }, with_context = false) }}
         {{ include('medecin/_rendez_vous.html.twig', {
-            titre: 'Rendez-vous confirmés',
+            titre: 'Rendez-vous confirmés'|trans,
             icone: 'calendar-day',
             liste: confirmes,
             suivis: suivis,
-            vide: 'Aucun rendez-vous confirmé pour le moment.',
+            vide: 'Aucun rendez-vous confirmé pour le moment.'|trans,
         }, with_context = false) }}
     </div>
 {% endblock %}

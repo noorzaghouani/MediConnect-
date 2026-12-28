@@ -1,23 +1,23 @@
 {% extends 'medecin/_espace.html.twig' %}
 
-{% set titre = 'Nouvelle Consultation' %}
+{% set titre = 'Nouvelle Consultation'|trans %}
 {% set icone = 'stethoscope' %}
-{% set sousTitre = 'Enregistrer une nouvelle consultation médicale' %}
-{% set retour = {url: path('app_medecin_patients'), libelle: 'Annuler'} %}
+{% set sousTitre = 'Enregistrer une nouvelle consultation médicale'|trans %}
+{% set retour = {url: path('app_medecin_patients'), libelle: 'Annuler'|trans} %}
 {% set feuilleDeStyle = 'dossier' %}
 
 {% block contenu %}
     <dl class="rdv-info-card">
         <div>
-            <dt><i class="fas fa-user" aria-hidden="true"></i> Patient</dt>
+            <dt><i class="fas fa-user" aria-hidden="true"></i> {{ 'Patient'|trans }}</dt>
             <dd>{{ rendezVous.patient.nomListe }}</dd>
         </div>
         <div>
-            <dt><i class="fas fa-calendar" aria-hidden="true"></i> Date RDV</dt>
-            <dd>{{ rendezVous.dateHeure|date('d/m/Y à H:i') }}</dd>
+            <dt><i class="fas fa-calendar" aria-hidden="true"></i> {{ 'Date RDV'|trans }}</dt>
+            <dd>{{ rendezVous.dateHeure|date('d/m/Y à H:i'|trans) }}</dd>
         </div>
         <div>
-            <dt><i class="fas fa-clock" aria-hidden="true"></i> Durée</dt>
+            <dt><i class="fas fa-clock" aria-hidden="true"></i> {{ 'Durée'|trans }}</dt>
             <dd>{{ rendezVous.duree }} minutes</dd>
         </div>
     </dl>
@@ -28,13 +28,13 @@
 
             <div class="consultation-saisie">
                 <div>
-                    <h3 class="rubrique"><i class="fas fa-notes-medical" aria-hidden="true"></i> Anamnèse</h3>
+                    <h3 class="rubrique"><i class="fas fa-notes-medical" aria-hidden="true"></i> {{ 'Anamnèse'|trans }}</h3>
                     {{ form_row(formulaire.motif, {icone: 'question-circle'}) }}
                     {{ form_row(formulaire.symptomes, {icone: 'thermometer-half'}) }}
                     {{ form_row(formulaire.allergies, {icone: 'exclamation-triangle'}) }}
                 </div>
                 <div>
-                    <h3 class="rubrique"><i class="fas fa-heartbeat" aria-hidden="true"></i> Constantes Vitales</h3>
+                    <h3 class="rubrique"><i class="fas fa-heartbeat" aria-hidden="true"></i> {{ 'Constantes Vitales'|trans }}</h3>
                     <div class="form-row">
                         {{ form_row(formulaire.tension, {icone: 'tachometer-alt'}) }}
                         {{ form_row(formulaire.temperature, {icone: 'thermometer-half'}) }}
@@ -42,15 +42,15 @@
                     </div>
                 </div>
                 <div>
-                    <h3 class="rubrique"><i class="fas fa-clipboard-check" aria-hidden="true"></i> Bilan</h3>
+                    <h3 class="rubrique"><i class="fas fa-clipboard-check" aria-hidden="true"></i> {{ 'Bilan'|trans }}</h3>
                     {{ form_row(formulaire.diagnostic, {icone: 'stethoscope'}) }}
                     {{ form_row(formulaire.observations, {icone: 'comment-medical'}) }}
                 </div>
             </div>
 
             <div class="form-actions">
-                <button type="submit" class="btn btn-primary"><i class="fas fa-check" aria-hidden="true"></i> Enregistrer la Consultation</button>
-                <a href="{{ retour.url }}" class="btn btn-secondary"><i class="fas fa-times" aria-hidden="true"></i> Annuler</a>
+                <button type="submit" class="btn btn-primary"><i class="fas fa-check" aria-hidden="true"></i> {{ 'Enregistrer la Consultation'|trans }}</button>
+                <a href="{{ retour.url }}" class="btn btn-secondary"><i class="fas fa-times" aria-hidden="true"></i> {{ 'Annuler'|trans }}</a>
             </div>
         {{ form_end(formulaire) }}
     </section>

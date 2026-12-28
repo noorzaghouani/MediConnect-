@@ -1,9 +1,9 @@
 {% extends 'emails/_message.html.twig' %}
 
-{% set bouton = 'Me connecter' %}
+{% set bouton = 'Me connecter'|trans %}
 
 {% block contenu %}
-    <p>L'administrateur a validé votre diplôme. Vous pouvez maintenant ouvrir vos créneaux et recevoir des patients.</p>
+    <p>{{ "L'administrateur a validé votre diplôme. Vous pouvez maintenant ouvrir vos créneaux et recevoir des patients."|trans }}</p>
 {% endblock %}
 
-{% block pied %}Cet email est automatique : inutile d'y répondre.{% endblock %}
+{% block pied %}{{ "Cet email est automatique : inutile d'y répondre."|trans }}{% endblock %}

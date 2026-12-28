@@ -1,16 +1,16 @@
 {% extends 'admin/_espace.html.twig' %}
 
-{% block title %}Statistiques - MediConnect{% endblock %}
+{% block title %}{{ 'Statistiques'|trans }} - MediConnect{% endblock %}
 
 {% block contenu %}
-    <h2 class="section-title">Analyse & Statistiques</h2>
+    <h2 class="section-title">{{ 'Analyse & Statistiques'|trans }}</h2>
 
     <div class="stats-grid">
         {% for carte in [
-            {libelle: 'Total Patients', valeur: statistiques.patients, icone: 'users', couleur: 'info'},
-            {libelle: 'Total Médecins', valeur: statistiques.medecins, icone: 'user-md', couleur: 'success'},
-            {libelle: 'Total Consultations', valeur: statistiques.consultations, icone: 'file-medical-alt', couleur: 'warning'},
-            {libelle: 'Demandes en attente', valeur: demandesEnAttente, icone: 'bell', couleur: 'danger', lien: path('app_admin_demandes')},
+            {libelle: 'Total Patients'|trans, valeur: statistiques.patients, icone: 'users', couleur: 'info'},
+            {libelle: 'Total Médecins'|trans, valeur: statistiques.medecins, icone: 'user-md', couleur: 'success'},
+            {libelle: 'Total Consultations'|trans, valeur: statistiques.consultations, icone: 'file-medical-alt', couleur: 'warning'},
+            {libelle: 'Demandes en attente'|trans, valeur: demandesEnAttente, icone: 'bell', couleur: 'danger', lien: path('app_admin_demandes')},
         ] %}
             {% set balise = carte.lien is defined ? 'a' : 'div' %}
             <{{ balise }} class="stat-card"{% if carte.lien is defined %} href="{{ carte.lien }}"{% endif %}>
@@ -29,27 +29,27 @@
     <div class="charts-container">
         <section class="panel">
             <div class="panel-header">
-                <h2 class="panel-title"><i class="fas fa-clock" aria-hidden="true"></i> Consultations par Jour</h2>
-                <span class="text-muted small">{{ statistiques.consultationsDuJour }} aujourd'hui</span>
+                <h2 class="panel-title"><i class="fas fa-clock" aria-hidden="true"></i> {{ 'Consultations par Jour'|trans }}</h2>
+                <span class="text-muted small">{{ statistiques.consultationsDuJour }} {{ "aujourd'hui"|trans }}</span>
             </div>
             <div class="canvas-container">
                 <canvas data-graphique="consultations"
                         data-libelles="{{ statistiques.parJour|keys|map(jour => date(jour)|date('d/m'))|json_encode }}"
                         data-valeurs="{{ statistiques.parJour|json_encode }}"
-                        role="img" aria-label="Nombre de consultations sur les sept derniers jours"></canvas>
+                        role="img" aria-label="{{ 'Nombre de consultations sur les sept derniers jours'|trans }}"></canvas>
             </div>
         </section>
 
         <section class="panel">
             <div class="panel-header">
-                <h2 class="panel-title"><i class="fas fa-briefcase-medical" aria-hidden="true"></i> Répartition Spécialités</h2>
-                <span class="text-muted small">Médecins vérifiés</span>
+                <h2 class="panel-title"><i class="fas fa-briefcase-medical" aria-hidden="true"></i> {{ 'Répartition Spécialités'|trans }}</h2>
+                <span class="text-muted small">{{ 'Médecins vérifiés'|trans }}</span>
             </div>
             <div class="canvas-container">
                 <canvas data-graphique="specialites"
-                        data-libelles="{{ statistiques.parSpecialite|keys|json_encode }}"
+                        data-libelles="{{ statistiques.parSpecialite|keys|map(nom => nom|trans)|json_encode }}"
                         data-valeurs="{{ statistiques.parSpecialite|json_encode }}"
-                        role="img" aria-label="Nombre de médecins vérifiés par spécialité"></canvas>
+                        role="img" aria-label="{{ 'Nombre de médecins vérifiés par spécialité'|trans }}"></canvas>
             </div>
         </section>
     </div>

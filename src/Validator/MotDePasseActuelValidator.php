@@ -27,7 +27,7 @@ final class MotDePasseActuelValidator extends ConstraintValidator
 
         $minutes = $this->limiteur->compter('mot-de-passe-actuel', (string) $compte->getId());
         if ($minutes > 0) {
-            $this->context->addViolation(LimiteurDeTentatives::message($minutes));
+            $this->context->addViolation($this->limiteur->message($minutes));
         } elseif (!$this->hasher->isPasswordValid($compte, (string) $value)) {
             $this->context->addViolation('Mot de passe actuel incorrect.');
         }

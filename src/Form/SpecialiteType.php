@@ -17,6 +17,7 @@ class SpecialiteType extends AbstractType
             'label' => 'Spécialité',
             'class' => Speciality::class,
             'choice_label' => 'nom',
+            'choice_translation_domain' => 'messages',
             'query_builder' => static fn (SpecialityRepository $specialites): QueryBuilder => $specialites
                 ->createQueryBuilder('s')
                 ->orderBy('s.nom'),

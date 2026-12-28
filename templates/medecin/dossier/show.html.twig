@@ -1,16 +1,16 @@
 {% extends 'medecin/_espace.html.twig' %}
 
-{% set titre = 'Dossier Médical' %}
+{% set titre = 'Dossier Médical'|trans %}
 {% set icone = 'folder-open' %}
 {% set sousTitre = dossier.patient.nomListe %}
 {% set retour = {url: urlRetour} %}
 {% set feuilleDeStyle = 'dossier' %}
 
-{% block title %}Dossier Médical - {{ dossier.patient.nomComplet }}{% endblock %}
+{% block title %}{{ 'Dossier Médical'|trans }} - {{ dossier.patient.nomComplet }}{% endblock %}
 
 {% block contenu %}
     {{ include('components/_dossier_medical.html.twig', {
         dossier: dossier,
-        vide: "L'historique des consultations apparaîtra ici.",
+        vide: "L'historique des consultations apparaîtra ici."|trans,
     }, with_context = false) }}
 {% endblock %}

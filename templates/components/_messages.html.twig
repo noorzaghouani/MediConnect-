@@ -8,8 +8,8 @@
     {% for message in messages %}
         <div class="alert alert-{{ apparence.classe }} alert-dismissible" role="alert">
             <i class="fas fa-{{ apparence.icone }}" aria-hidden="true"></i>
-            <span>{{ message }}</span>
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
+            <span>{{ message|trans }}</span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{{ 'Fermer'|trans }}"></button>
         </div>
     {% endfor %}
 {% endfor %}

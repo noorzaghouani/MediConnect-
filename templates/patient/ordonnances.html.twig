@@ -1,16 +1,16 @@
 {% extends 'patient/_espace.html.twig' %}
 
-{% set titre = 'Bienvenue, ' ~ app.user.prenom %}
-{% set sousTitre = date()|date_fr('EEEE d MMMM y') %}
+{% set titre = 'Bienvenue, %s'|trans({'%s': app.user.prenom}) %}
+{% set sousTitre = date()|date_ecrite('EEEE d MMMM y') %}
 {% set feuilleDeStyle = 'ordonnance' %}
 
-{% block title %}Mes Ordonnances - MediConnect{% endblock %}
+{% block title %}{{ 'Mes Ordonnances'|trans }} - MediConnect{% endblock %}
 
 {% block contenu %}
     <section class="panel">
         <div class="panel-header">
-            <h2 class="panel-title"><i class="fas fa-list" aria-hidden="true"></i> Liste des ordonnances</h2>
-            <span class="badge-count">{{ ordonnances|length }} ordonnance(s)</span>
+            <h2 class="panel-title"><i class="fas fa-list" aria-hidden="true"></i> {{ 'Liste des ordonnances'|trans }}</h2>
+            <span class="badge-count">{{ ordonnances|length }} {{ 'ordonnance(s)'|trans }}</span>
         </div>
 
         <div class="ordonnances">
@@ -18,20 +18,20 @@
                 <article class="appointment-card">
                     <div class="appointment-header">
                         <div>
-                            <h3>{{ ordonnance.medecin.titre ?? 'Médecin non spécifié' }}</h3>
-                            <p><i class="fas fa-stethoscope" aria-hidden="true"></i> {{ ordonnance.medecin.libelleSpecialite ?? 'Non renseignée' }}</p>
-                            <p><i class="fas fa-calendar" aria-hidden="true"></i> {{ ordonnance.createdAt|date('d/m/Y à H:i') }}</p>
+                            <h3>{{ ordonnance.medecin.titre ?? 'Médecin non spécifié'|trans }}</h3>
+                            <p><i class="fas fa-stethoscope" aria-hidden="true"></i> {{ (ordonnance.medecin.libelleSpecialite ?? 'Non renseignée')|trans }}</p>
+                            <p><i class="fas fa-calendar" aria-hidden="true"></i> {{ ordonnance.createdAt|date('d/m/Y à H:i'|trans) }}</p>
                         </div>
-                        <span class="statut statut-confirme">Prescrite</span>
+                        <span class="statut statut-confirme">{{ 'Prescrite'|trans }}</span>
                     </div>
                     {{ include('components/_lignes_ordonnance.html.twig') }}
                     <button type="button" class="btn btn-warning" data-imprimer="ordonnance-{{ ordonnance.id }}">
-                        <i class="fas fa-print" aria-hidden="true"></i> Imprimer
+                        <i class="fas fa-print" aria-hidden="true"></i> {{ 'Imprimer'|trans }}
                     </button>
                     <div hidden>{{ include('components/_feuille_ordonnance.html.twig') }}</div>
                 </article>
             {% else %}
-                {{ include('components/_vide.html.twig', {icone: 'prescription', message: 'Aucune ordonnance prescrite.'}, with_context = false) }}
+                {{ include('components/_vide.html.twig', {icone: 'prescription', message: 'Aucune ordonnance prescrite.'|trans}, with_context = false) }}
             {% endfor %}
         </div>
     </section>

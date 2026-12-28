@@ -1,10 +1,10 @@
 {% extends 'medecin/_espace.html.twig' %}
 
 {% set creation = ordonnance.id is null %}
-{% set titre = creation ? 'Nouvelle Ordonnance' : "Modifier l'Ordonnance" %}
+{% set titre = creation ? 'Nouvelle Ordonnance'|trans : "Modifier l'Ordonnance"|trans %}
 {% set icone = creation ? 'plus-circle' : 'edit' %}
-{% set sousTitre = creation ? 'Créer une ordonnance pour un patient' : ordonnance.patient.nomListe %}
-{% set retour = {url: urlRetour, libelle: creation ? 'Retour' : 'Annuler'} %}
+{% set sousTitre = creation ? 'Créer une ordonnance pour un patient'|trans : ordonnance.patient.nomListe %}
+{% set retour = {url: urlRetour, libelle: creation ? 'Retour'|trans : 'Annuler'|trans} %}
 {% set feuilleDeStyle = 'ordonnance' %}
 
 {% block contenu %}
@@ -12,20 +12,20 @@
         {{ form_start(formulaire) }}
             {{ form_errors(formulaire) }}
 
-            <h3 class="rubrique"><i class="fas fa-user" aria-hidden="true"></i> Patient</h3>
+            <h3 class="rubrique"><i class="fas fa-user" aria-hidden="true"></i> {{ 'Patient'|trans }}</h3>
             {% if creation %}
                 {{ form_row(formulaire.patient) }}
             {% else %}
                 <p>
                     <strong>{{ ordonnance.patient.nomListe }}</strong><br>
-                    <span class="small text-muted">Ordonnance créée le {{ ordonnance.createdAt|date('d/m/Y à H:i') }}</span>
+                    <span class="small text-muted">{{ 'Ordonnance créée le'|trans }} {{ ordonnance.createdAt|date('d/m/Y à H:i'|trans) }}</span>
                 </p>
             {% endif %}
 
             <div class="rubrique">
-                <h3><i class="fas fa-pills" aria-hidden="true"></i> Médicaments Prescrits</h3>
+                <h3><i class="fas fa-pills" aria-hidden="true"></i> {{ 'Médicaments Prescrits'|trans }}</h3>
                 <button type="button" class="btn btn-success" data-ajouter-ligne>
-                    <i class="fas fa-plus" aria-hidden="true"></i> Ajouter un médicament
+                    <i class="fas fa-plus" aria-hidden="true"></i> {{ 'Ajouter un médicament'|trans }}
                 </button>
             </div>
 
@@ -33,7 +33,7 @@
                 <div class="alert alert-warning">
                     <i class="fas fa-exclamation-triangle" aria-hidden="true"></i>
                     <div>
-                        Cette ancienne ordonnance est un texte libre. Reportez-la en lignes : le texte sera remplacé à l'enregistrement.
+                        {{ "Cette ancienne ordonnance est un texte libre. Reportez-la en lignes : le texte sera remplacé à l'enregistrement."|trans }}
                         <p class="ordonnance-texte">{{ ordonnance.ancienTexte }}</p>
                     </div>
                 </div>
@@ -53,15 +53,15 @@
 
             {% for champ, suggestions in constant('App\\Form\\LigneOrdonnanceType::SUGGESTIONS') %}
                 <datalist id="suggestions-{{ champ }}">
-                    {% for suggestion in suggestions %}<option value="{{ suggestion }}"></option>{% endfor %}
+                    {% for suggestion in suggestions %}<option value="{{ suggestion|trans }}"></option>{% endfor %}
                 </datalist>
             {% endfor %}
 
             <div class="form-actions">
                 <button type="submit" class="btn btn-primary">
-                    <i class="fas fa-check" aria-hidden="true"></i> {{ creation ? "Créer l'Ordonnance" : 'Enregistrer les Modifications' }}
+                    <i class="fas fa-check" aria-hidden="true"></i> {{ creation ? "Créer l'Ordonnance"|trans : 'Enregistrer les Modifications'|trans }}
                 </button>
-                <a href="{{ urlRetour }}" class="btn btn-secondary"><i class="fas fa-times" aria-hidden="true"></i> Annuler</a>
+                <a href="{{ urlRetour }}" class="btn btn-secondary"><i class="fas fa-times" aria-hidden="true"></i> {{ 'Annuler'|trans }}</a>
             </div>
         {{ form_end(formulaire) }}
     </section>

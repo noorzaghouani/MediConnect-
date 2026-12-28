@@ -2,6 +2,8 @@
 
 namespace App\Controller;
 
+use App\Enum\Langue;
+use Symfony\Component\Translation\TranslatableMessage;
 use App\Form\InscriptionType;
 use App\Security\EspacePersonnel;
 use App\Security\LienParEmail;
@@ -33,13 +35,14 @@ class InscriptionController extends AbstractController
         $compte = $formulaire->getData();
 
         if (null !== $compte && $formulaire->isSubmitted() && $formulaire->isValid()) {
+            $compte->setLangue(Langue::choisie($request->getLocale()));
             $envoye = $inscriptions->demander(
                 $compte,
                 $formulaire->get('password')->getData(),
                 $formulaire->get('diplome')->getData(),
             );
             $envoye
-                ? $this->addFlash('success', \sprintf("Un email vient de partir vers %s. Ouvrez le lien qu'il contient pour activer votre compte.", $compte->getEmail()))
+                ? $this->addFlash('success', new TranslatableMessage("Un email vient de partir vers %s. Ouvrez le lien qu'il contient pour activer votre compte.", ['%s' => $compte->getEmail()]))
                 : $this->addFlash('error', "L'email de confirmation n'a pas pu partir. Connectez-vous dans quelques minutes pour en recevoir un autre.");
 
             return $this->redirectToRoute('app_login');

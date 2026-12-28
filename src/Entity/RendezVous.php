@@ -2,6 +2,7 @@
 
 namespace App\Entity;
 
+use Symfony\Component\Translation\TranslatableMessage;
 use App\Enum\StatutRendezVous;
 use App\Exception\RegleMetierException;
 use App\Repository\RendezVousRepository;
@@ -169,9 +170,9 @@ class RendezVous
     private function changerStatut(StatutRendezVous $suivant, bool $autorise): void
     {
         if (!$autorise) {
-            throw new RegleMetierException($this->statut->peutDevenir($suivant)
-                ? "Action impossible : l'heure de ce rendez-vous est passée ou déjà occupée."
-                : \sprintf('Action impossible : ce rendez-vous a le statut « %s ».', $this->statut->libelle()));
+            throw $this->statut->peutDevenir($suivant)
+                ? new RegleMetierException("Action impossible : l'heure de ce rendez-vous est passée ou déjà occupée.")
+                : new RegleMetierException('Action impossible : ce rendez-vous a le statut « %s ».', ['%s' => new TranslatableMessage($this->statut->libelle())]);
         }
 
         $this->statut = $suivant;

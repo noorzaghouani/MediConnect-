@@ -1,18 +1,18 @@
 {% extends 'admin/_espace.html.twig' %}
 
-{% block title %}Liste des {{ typeCompte }}s - MediConnect Admin{% endblock %}
+{% block title %}{{ 'Liste des %ss'|trans({'%s': typeCompte}) }} - MediConnect Admin{% endblock %}
 
 {% block contenu %}
     <div class="page-header-actions">
-        <h2 class="section-title">Liste des {{ typeCompte }}s <span class="badge-count">{{ page.total }}</span></h2>
+        <h2 class="section-title">{{ 'Liste des %ss'|trans({'%s': typeCompte}) }} <span class="badge-count">{{ page.total }}</span></h2>
         {{ include('components/_recherche.html.twig', {recherche: recherche, exemple: exempleRecherche}, with_context = false) }}
     </div>
 
     <section class="panel">
         {% embed 'components/_tableau.html.twig' with {
             elements: page.elements,
-            colonnes: ['#', 'Nom complet', 'Date de création'],
-            vide: {icone: 'users', message: 'Aucun compte pour le moment.'},
+            colonnes: ['#', 'Nom complet'|trans, 'Date de création'|trans],
+            vide: {icone: 'users', message: 'Aucun compte pour le moment.'|trans},
             recherche: recherche,
             precedents: (page.numero - 1) * constant('TAILLE', page),
             champs: champs,
@@ -21,7 +21,7 @@
                 <td>{{ precedents + loop.index }}</td>
                 <td>
                     <strong>{{ element.titre ?? element.nomComplet }}</strong>
-                    {% if not element.actif %}<span class="badge bg-secondary">Désactivé</span>{% endif %}
+                    {% if not element.actif %}<span class="badge bg-secondary">{{ 'Désactivé'|trans }}</span>{% endif %}
                 </td>
                 <td>{{ element.createdAt|date('d/m/Y') }}</td>
             {% endblock %}
@@ -30,24 +30,24 @@
                 {% set fiche = {
                     nom: nom,
                     email: element.email,
-                    telephone: element.telephone ?: 'Non renseigné',
-                    specialite: element.libelleSpecialite ?? null,
+                    telephone: element.telephone ?: 'Non renseigné'|trans,
+                    specialite: (element.libelleSpecialite ?? '')|trans,
                 } %}
                 <button type="button" class="btn btn-info" data-bs-toggle="modal" data-bs-target="#fiche"
                         data-champs="{{ fiche|filter((valeur, cle) => champs[cle] is defined)|json_encode }}">
-                    <i class="fas fa-eye" aria-hidden="true"></i> Voir
+                    <i class="fas fa-eye" aria-hidden="true"></i> {{ 'Voir'|trans }}
                 </button>
                 {{ include('components/_action.html.twig', element.actif ? {
                     url: path('app_admin_desactiver_compte', {id: element.id}),
                     jeton: 'desactiver_compte',
-                    libelle: 'Désactiver',
+                    libelle: 'Désactiver'|trans,
                     icone: 'user-slash',
                     classe: 'btn-danger',
-                    confirmation: 'Désactiver le compte de ' ~ nom ~ ' ? Ses rendez-vous à venir seront annulés. Son historique médical est conservé.',
+                    confirmation: 'Désactiver le compte de %s ? Ses rendez-vous à venir seront annulés. Son historique médical est conservé.'|trans({'%s': nom}),
                 } : {
                     url: path('app_admin_reactiver_compte', {id: element.id}),
                     jeton: 'reactiver_compte',
-                    libelle: 'Réactiver',
+                    libelle: 'Réactiver'|trans,
                     icone: 'user-check',
                     classe: 'btn-success',
                 }, with_context = false) }}
@@ -56,7 +56,7 @@
         {{ include('components/_pagination.html.twig', {page: page, criteres: recherche ? {q: recherche} : {}}, with_context = false) }}
     </section>
 
-    {% embed 'components/_fenetre.html.twig' with {id: 'fiche', titre: 'Détails ' ~ typeCompte, icone: 'user', champs: champs} only %}
+    {% embed 'components/_fenetre.html.twig' with {id: 'fiche', titre: 'Détails %s'|trans({'%s': typeCompte}), icone: 'user', champs: champs} only %}
         {% block corps %}
             <dl class="fiche">
                 {% for champ, libelle in champs %}
@@ -65,7 +65,7 @@
                 {% endfor %}
             </dl>
             <div class="text-end">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fermer</button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ 'Fermer'|trans }}</button>
             </div>
         {% endblock %}
     {% endembed %}

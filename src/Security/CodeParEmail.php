@@ -2,6 +2,7 @@
 
 namespace App\Security;
 
+use Symfony\Contracts\Translation\TranslatorInterface;
 use App\Entity\User;
 use App\Enum\MotifDuCode;
 use App\Service\Courrier;
@@ -23,6 +24,7 @@ final readonly class CodeParEmail
         private Courrier $courrier,
         private LimiteurDeTentatives $limiteur,
         private ClockInterface $horloge,
+        private TranslatorInterface $traducteur,
         #[Autowire('%kernel.secret%')]
         #[\SensitiveParameter]
         private string $secret,
@@ -57,7 +59,7 @@ final readonly class CodeParEmail
         $refus = $renvoi ? $this->renvoyer($demande) : $this->controler($demande, (string) $formulaire->get('code')->getData());
 
         if (null !== $refus) {
-            $formulaire->addError(new FormError($refus));
+            $formulaire->addError(new FormError($this->traducteur->trans($refus)));
         }
 
         return !$renvoi && null === $refus;
@@ -67,7 +69,7 @@ final readonly class CodeParEmail
     {
         $minutes = $this->limiteur->compter('code', $this->auteur($demande));
         if ($minutes > 0) {
-            return LimiteurDeTentatives::message($minutes);
+            return $this->limiteur->message($minutes);
         }
         if ($demande->fin <= $this->horloge->now()->getTimestamp()) {
             return 'Ce code a expiré. Demandez-en un nouveau.';
@@ -86,7 +88,7 @@ final readonly class CodeParEmail
     {
         $minutes = $this->limiteur->compter('renvoi-du-code', $this->auteur($demande));
         if ($minutes > 0) {
-            return LimiteurDeTentatives::message($minutes);
+            return $this->limiteur->message($minutes);
         }
         if (!$this->envoyer($demande->motif, $demande->compte, $demande->adresse)) {
             return "L'email n'a pas pu être envoyé. Réessayez dans quelques minutes.";

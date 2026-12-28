@@ -2,6 +2,7 @@
 
 namespace App\Security;
 
+use Symfony\Contracts\Translation\TranslatorInterface;
 use Psr\Cache\CacheItemPoolInterface;
 use Symfony\Component\Clock\ClockInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -23,6 +24,7 @@ final readonly class LimiteurDeTentatives
         #[Autowire('%env(default:kernel.share_dir:APP_PARTAGE)%/tentatives.lock')]
         private string $verrou,
         private ClockInterface $horloge,
+        private TranslatorInterface $traducteur,
     ) {
     }
 
@@ -63,14 +65,14 @@ final readonly class LimiteurDeTentatives
         if (0 === $minutes) {
             return null;
         }
-        $formulaire->addError(new FormError(self::message($minutes)));
+        $formulaire->addError(new FormError($this->message($minutes)));
 
         return new Response(status: Response::HTTP_TOO_MANY_REQUESTS, headers: ['Retry-After' => (string) (60 * $minutes)]);
     }
 
-    public static function message(int $minutes): string
+    public function message(int $minutes): string
     {
-        return \sprintf('Trop de tentatives. Réessayez dans %d minute%s.', $minutes, $minutes > 1 ? 's' : '');
+        return $this->traducteur->trans('Trop de tentatives. Réessayez dans %d minute%s.', ['%d' => $minutes, '%s' => $minutes > 1 ? 's' : '']);
     }
 
     public static function reseau(Request $request): string

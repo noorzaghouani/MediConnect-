@@ -1,35 +1,35 @@
 {% extends 'patient/_espace.html.twig' %}
 
-{% set titre = 'Bienvenue, ' ~ app.user.prenom|upper %}
-{% set sousTitre = date()|date_fr('EEEE d MMMM y') %}
+{% set titre = 'Bienvenue, %s'|trans({'%s': app.user.prenom|upper}) %}
+{% set sousTitre = date()|date_ecrite('EEEE d MMMM y') %}
 
-{% block title %}Dashboard Patient - MediConnect{% endblock %}
+{% block title %}{{ 'Dashboard Patient'|trans }} - MediConnect{% endblock %}
 
 {% block contenu %}
     <div class="rendez-vous">
         <section class="panel">
             <div class="panel-header">
-                <h2 class="panel-title"><i class="fas fa-search" aria-hidden="true"></i> Trouver un Médecin</h2>
+                <h2 class="panel-title"><i class="fas fa-search" aria-hidden="true"></i> {{ 'Trouver un Médecin'|trans }}</h2>
             </div>
 
             <form action="{{ path('app_patient_search_medecin') }}" class="form-row" data-recherche-medecin>
                 <div class="mb-3">
-                    <label for="nom" class="form-label">Nom</label>
-                    <input type="search" id="nom" name="nom" class="form-control" placeholder="Ex : Benali">
+                    <label for="nom" class="form-label">{{ 'Nom'|trans }}</label>
+                    <input type="search" id="nom" name="nom" class="form-control" placeholder="{{ 'Ex : Benali'|trans }}">
                 </div>
                 <div class="mb-3">
-                    <label for="prenom" class="form-label">Prénom</label>
-                    <input type="search" id="prenom" name="prenom" class="form-control" placeholder="Ex : Ahmed">
+                    <label for="prenom" class="form-label">{{ 'Prénom'|trans }}</label>
+                    <input type="search" id="prenom" name="prenom" class="form-control" placeholder="{{ 'Ex : Ahmed'|trans }}">
                 </div>
                 <div class="mb-3">
-                    <label for="specialite" class="form-label">Spécialité</label>
+                    <label for="specialite" class="form-label">{{ 'Spécialité'|trans }}</label>
                     <select id="specialite" name="specialite" class="form-select">
-                        <option value="">Toutes les spécialités</option>
-                        {% for specialite in specialites %}<option>{{ specialite.nom }}</option>{% endfor %}
+                        <option value="">{{ 'Toutes les spécialités'|trans }}</option>
+                        {% for specialite in specialites %}<option value="{{ specialite.nom }}">{{ specialite.nom|trans }}</option>{% endfor %}
                     </select>
                 </div>
                 <div class="mb-3">
-                    <button type="submit" class="btn btn-primary w-100"><i class="fas fa-search" aria-hidden="true"></i> Rechercher</button>
+                    <button type="submit" class="btn btn-primary w-100"><i class="fas fa-search" aria-hidden="true"></i> {{ 'Rechercher'|trans }}</button>
                 </div>
             </form>
 
@@ -44,10 +44,10 @@
             </template>
 
             {% if medecinAReproposer %}
-                <h3 class="section-title mt-4"><i class="fas fa-history" aria-hidden="true"></i> Reprendre rendez-vous ?</h3>
+                <h3 class="section-title mt-4"><i class="fas fa-history" aria-hidden="true"></i> {{ 'Reprendre rendez-vous ?'|trans }}</h3>
                 {{ include('patient/_medecin.html.twig', {
                     nom: medecinAReproposer.titre,
-                    specialite: medecinAReproposer.libelleSpecialite,
+                    specialite: medecinAReproposer.libelleSpecialite|trans,
                     telephone: medecinAReproposer.telephone,
                     url: path('api_medecin_disponibilites', {id: medecinAReproposer.id}),
                 }, with_context = false) }}
@@ -56,7 +56,7 @@
 
         <section class="panel">
             <div class="panel-header">
-                <h2 class="panel-title"><i class="fas fa-calendar-day" aria-hidden="true"></i> Mes Rendez-vous</h2>
+                <h2 class="panel-title"><i class="fas fa-calendar-day" aria-hidden="true"></i> {{ 'Mes Rendez-vous'|trans }}</h2>
             </div>
 
             {% for rdv in rendezVous %}
@@ -64,40 +64,40 @@
                     <div class="appointment-header">
                         <div>
                             <h3>{{ rdv.medecin.titre }}</h3>
-                            <p><i class="fas fa-stethoscope" aria-hidden="true"></i> {{ rdv.medecin.libelleSpecialite }}</p>
-                            <p><i class="fas fa-calendar" aria-hidden="true"></i> {{ rdv.dateHeure|date('d/m/Y à H:i') }}</p>
+                            <p><i class="fas fa-stethoscope" aria-hidden="true"></i> {{ rdv.medecin.libelleSpecialite|trans }}</p>
+                            <p><i class="fas fa-calendar" aria-hidden="true"></i> {{ rdv.dateHeure|date('d/m/Y à H:i'|trans) }}</p>
                         </div>
-                        <span class="statut statut-{{ rdv.statut.value }}">{{ rdv.statut.libelle }}</span>
+                        <span class="statut statut-{{ rdv.statut.value }}">{{ rdv.statut.libelle|trans }}</span>
                     </div>
                     <div class="appointment-actions">
                         {% if rdv.estActif %}
                             <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#disponibilites"
                                     data-url-creneaux="{{ path('api_medecin_disponibilites', {id: rdv.medecin.id, deplacer: rdv.id}) }}"
-                                    data-champs="{{ {titre: 'Déplacer le rendez-vous - ' ~ rdv.medecin.titre}|json_encode }}">
-                                <i class="fas fa-calendar-alt" aria-hidden="true"></i> Déplacer
+                                    data-champs="{{ {titre: 'Déplacer le rendez-vous - %s'|trans({'%s': rdv.medecin.titre})}|json_encode }}">
+                                <i class="fas fa-calendar-alt" aria-hidden="true"></i> {{ 'Déplacer'|trans }}
                             </button>
                         {% endif %}
                         {% if rdv.peutEtreAnnule %}
                             {{ include('components/_action.html.twig', {
                                 url: path('app_patient_cancel_appointment', {id: rdv.id}),
                                 jeton: 'annuler_rendez_vous',
-                                libelle: 'Annuler',
+                                libelle: 'Annuler'|trans,
                                 icone: 'times',
                                 classe: 'btn-danger',
-                                confirmation: 'Voulez-vous vraiment annuler le rendez-vous avec ' ~ rdv.medecin.titre ~ ' ?',
+                                confirmation: 'Voulez-vous vraiment annuler le rendez-vous avec %s ?'|trans({'%s': rdv.medecin.titre}),
                             }, with_context = false) }}
                         {% endif %}
                     </div>
                 </article>
             {% else %}
-                {{ include('components/_vide.html.twig', {icone: 'calendar-check', message: 'Aucun rendez-vous prévu.'}, with_context = false) }}
+                {{ include('components/_vide.html.twig', {icone: 'calendar-check', message: 'Aucun rendez-vous prévu.'|trans}, with_context = false) }}
             {% endfor %}
         </section>
     </div>
 
-    {% embed 'components/_fenetre.html.twig' with {id: 'disponibilites', titre: 'Disponibilités', icone: 'calendar-alt', taille: 'modal-lg'} only %}
+    {% embed 'components/_fenetre.html.twig' with {id: 'disponibilites', titre: 'Disponibilités'|trans, icone: 'calendar-alt', taille: 'modal-lg'} only %}
         {% block corps %}
-            <form method="post" data-confirmer="Confirmer ce rendez-vous ?">
+            <form method="post" data-confirmer="{{ 'Confirmer ce rendez-vous ?'|trans }}">
                 <input type="hidden" name="_token" value="{{ csrf_token('reserver_creneau') }}">
                 <div class="availability-grid" data-liste-creneaux></div>
             </form>

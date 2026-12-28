@@ -1,6 +1,6 @@
 {% extends 'patient/_espace.html.twig' %}
 
-{% set titre = 'Mon Dossier Médical' %}
+{% set titre = 'Mon Dossier Médical'|trans %}
 {% set icone = 'folder-open' %}
 {% set sousTitre = dossier.patient.nomListe %}
 {% set retour = {url: path('app_patient_dashboard')} %}
@@ -10,6 +10,6 @@
     {{ include('components/_dossier_medical.html.twig', {
         dossier: dossier,
         formulaire: formulaire,
-        vide: "L'historique de vos consultations apparaîtra ici.",
+        vide: "L'historique de vos consultations apparaîtra ici."|trans,
     }, with_context = false) }}
 {% endblock %}

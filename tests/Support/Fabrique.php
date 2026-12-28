@@ -15,6 +15,7 @@ use App\Entity\RendezVous;
 use App\Entity\Speciality;
 use App\Entity\User;
 use App\Enum\Genre;
+use App\Enum\Langue;
 use App\Enum\StatutRendezVous;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 
@@ -135,7 +136,8 @@ final class Fabrique
             ->setPassword(self::$empreinte ??= password_hash(self::MOT_DE_PASSE, \PASSWORD_BCRYPT, ['cost' => 4]))
             ->setTelephone('+21620123456')
             ->setGenre(Genre::Femme)
-            ->setDateNaissance(new \DateTimeImmutable('1990-01-01'));
+            ->setDateNaissance(new \DateTimeImmutable('1990-01-01'))
+            ->setLangue(Langue::Francais);
     }
 
     private function enregistrer(object $entite): object

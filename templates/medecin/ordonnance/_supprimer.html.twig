@@ -1,8 +1,8 @@
 {{ include('components/_action.html.twig', {
     url: path('app_medecin_ordonnance_delete', {id: ordonnance.id}),
     jeton: 'supprimer_ordonnance',
-    libelle: 'Supprimer',
+    libelle: 'Supprimer'|trans,
     icone: 'trash',
     classe: 'btn-danger',
-    confirmation: "Supprimer l'ordonnance de " ~ ordonnance.patient.nomComplet ~ ' du ' ~ ordonnance.createdAt|date('d/m/Y') ~ ' ?',
+    confirmation: "Supprimer l'ordonnance de %patient% du %date% ?"|trans({'%patient%': ordonnance.patient.nomComplet, '%date%': ordonnance.createdAt|date('d/m/Y')}),
 }, with_context = false) }}

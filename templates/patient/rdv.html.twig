@@ -1,8 +1,8 @@
 {% extends 'patient/_espace.html.twig' %}
 
-{% set titre = 'Prendre Rendez-vous' %}
+{% set titre = 'Prendre Rendez-vous'|trans %}
 
-{% block title %}Prendre Rendez-vous - MediConnect Patient{% endblock %}
+{% block title %}{{ 'Prendre Rendez-vous'|trans }} - MediConnect Patient{% endblock %}
 
 {% block contenu %}
     <section class="panel">
@@ -12,7 +12,7 @@
                 {{ form_row(formulaire.date, {icone: 'calendar-day'}) }}
                 {{ form_row(formulaire.specialite, {icone: 'stethoscope'}) }}
                 <div class="mb-3">
-                    <button type="submit" class="btn btn-primary"><i class="fas fa-search" aria-hidden="true"></i> Rechercher</button>
+                    <button type="submit" class="btn btn-primary"><i class="fas fa-search" aria-hidden="true"></i> {{ 'Rechercher'|trans }}</button>
                 </div>
             </div>
         {{ form_end(formulaire) }}
@@ -22,15 +22,15 @@
         {% if creneaux is null %}
             {{ include('components/_vide.html.twig', {
                 icone: 'calendar-plus',
-                titre: 'Recherchez un rendez-vous',
-                message: 'Sélectionnez une date et une spécialité pour voir les créneaux disponibles.',
+                titre: 'Recherchez un rendez-vous'|trans,
+                message: 'Sélectionnez une date et une spécialité pour voir les créneaux disponibles.'|trans,
             }, with_context = false) }}
         {% else %}
             {% set specialite = formulaire.specialite.vars.data %}
             <div class="panel-header">
                 <h2 class="panel-title">
                     <i class="fas fa-clock" aria-hidden="true"></i>
-                    Créneaux disponibles le {{ formulaire.date.vars.data|date('d/m/Y') }}{{ specialite ? ' - ' ~ specialite.nom }}
+                    {{ 'Créneaux disponibles le'|trans }} {{ formulaire.date.vars.data|date('d/m/Y') }}{{ specialite ? ' - ' ~ specialite.nom|trans }}
                 </h2>
             </div>
 
@@ -40,7 +40,7 @@
                         <span class="avatar avatar-medecin"><i class="fas fa-user-md" aria-hidden="true"></i></span>
                         <div>
                             <h3>{{ creneau.medecin.titre }}</h3>
-                            <p><i class="fas fa-stethoscope" aria-hidden="true"></i> {{ creneau.medecin.libelleSpecialite }}</p>
+                            <p><i class="fas fa-stethoscope" aria-hidden="true"></i> {{ creneau.medecin.libelleSpecialite|trans }}</p>
                         </div>
                     </div>
                     <span class="time-badge">
@@ -49,16 +49,16 @@
                     {{ include('components/_action.html.twig', {
                         url: path('app_patient_book_appointment', {id: creneau.id}),
                         jeton: 'reserver_creneau',
-                        libelle: 'Réserver',
+                        libelle: 'Réserver'|trans,
                         icone: 'calendar-check',
-                        confirmation: 'Voulez-vous réserver ce rendez-vous avec ' ~ creneau.medecin.titre ~ ' le ' ~ creneau.dateDebut|date('d/m/Y à H:i') ~ ' ?',
+                        confirmation: 'Voulez-vous réserver ce rendez-vous avec %medecin% le %date% ?'|trans({'%medecin%': creneau.medecin.titre, '%date%': creneau.dateDebut|date('d/m/Y à H:i'|trans)}),
                     }, with_context = false) }}
                 </article>
             {% else %}
                 {{ include('components/_vide.html.twig', {
                     icone: 'calendar-times',
-                    message: 'Aucun créneau disponible pour cette date' ~ (specialite ? ' et cette spécialité') ~ '.',
-                    conseil: 'Essayez une autre date ou spécialité.',
+                    message: (specialite ? 'Aucun créneau disponible pour cette date et cette spécialité.' : 'Aucun créneau disponible pour cette date.')|trans,
+                    conseil: 'Essayez une autre date ou spécialité.'|trans,
                 }, with_context = false) }}
             {% endfor %}
         {% endif %}

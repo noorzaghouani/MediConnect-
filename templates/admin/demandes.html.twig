@@ -1,18 +1,18 @@
 {% extends 'admin/_espace.html.twig' %}
 
-{% block title %}Demandes d'Inscription - MediConnect{% endblock %}
+{% block title %}{{ "Demandes d'Inscription"|trans }} - MediConnect{% endblock %}
 
 {% block contenu %}
     <section class="panel">
         <div class="panel-header">
-            <h2 class="panel-title">Demandes d'Inscription Médecin</h2>
-            <span class="text-muted small">({{ demandes|length }} en attente)</span>
+            <h2 class="panel-title">{{ "Demandes d'Inscription Médecin"|trans }}</h2>
+            <span class="text-muted small">{{ '(%s en attente)'|trans({'%s': demandes|length}) }}</span>
         </div>
 
         {% embed 'components/_tableau.html.twig' with {
             elements: demandes,
-            colonnes: ['#', 'Médecin', 'Spécialité (Assignation)', 'Diplôme'],
-            vide: {icone: 'check-circle', message: "Aucune demande d'inscription en attente."},
+            colonnes: ['#', 'Médecin'|trans, 'Spécialité (Assignation)'|trans, 'Diplôme'|trans],
+            vide: {icone: 'check-circle', message: "Aucune demande d'inscription en attente."|trans},
             specialites: specialites,
         } only %}
             {% block cellules %}
@@ -22,35 +22,35 @@
                     <div class="text-muted small">{{ element.email }}</div>
                 </td>
                 <td>
-                    <select name="specialite" form="validation-{{ element.id }}" class="form-select" required aria-label="Spécialité de {{ element.nomComplet }}">
-                        <option value="">-- Choisir Spécialité --</option>
+                    <select name="specialite" form="validation-{{ element.id }}" class="form-select" required aria-label="{{ 'Spécialité de %s'|trans({'%s': element.nomComplet}) }}">
+                        <option value="">{{ '-- Choisir Spécialité --'|trans }}</option>
                         {% for specialite in specialites %}
-                            <option value="{{ specialite.id }}"{{ specialite is same as(element.specialite) ? ' selected' }}>{{ specialite.nom }}</option>
+                            <option value="{{ specialite.id }}"{{ specialite is same as(element.specialite) ? ' selected' }}>{{ specialite.nom|trans }}</option>
                         {% endfor %}
                     </select>
                 </td>
                 <td>
                     {% if element.diplome %}
                         <a href="{{ path('app_admin_medecin_diplome', {id: element.id}) }}" target="_blank" class="btn btn-info">
-                            <i class="fas fa-eye" aria-hidden="true"></i> Voir
+                            <i class="fas fa-eye" aria-hidden="true"></i> {{ 'Voir'|trans }}
                         </a>
                     {% else %}
-                        <span class="text-muted small">Aucun</span>
+                        <span class="text-muted small">{{ 'Aucun'|trans }}</span>
                     {% endif %}
                 </td>
             {% endblock %}
             {% block boutons %}
                 <form method="post" id="validation-{{ element.id }}" action="{{ path('app_admin_valider_medecin', {id: element.id}) }}" class="d-inline">
                     <input type="hidden" name="_token" value="{{ csrf_token('valider_medecin') }}">
-                    <button type="submit" class="btn btn-success"><i class="fas fa-check" aria-hidden="true"></i> Approuver</button>
+                    <button type="submit" class="btn btn-success"><i class="fas fa-check" aria-hidden="true"></i> {{ 'Approuver'|trans }}</button>
                 </form>
                 {{ include('components/_action.html.twig', {
                     url: path('app_admin_refuser_medecin', {id: element.id}),
                     jeton: 'refuser_medecin',
-                    libelle: 'Rejeter',
+                    libelle: 'Rejeter'|trans,
                     icone: 'times',
                     classe: 'btn-danger',
-                    confirmation: 'Refuser la demande de ' ~ element.titre ~ ' ? Son compte et son diplôme seront supprimés.',
+                    confirmation: 'Refuser la demande de %s ? Son compte et son diplôme seront supprimés.'|trans({'%s': element.titre}),
                 }, with_context = false) }}
             {% endblock %}
         {% endembed %}

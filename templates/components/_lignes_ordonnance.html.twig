@@ -6,9 +6,9 @@
             <li>
                 <strong>{{ ligne.medicament }}</strong>
                 <ul>
-                    <li>Posologie : {{ ligne.posologie }}</li>
-                    <li>Fréquence : {{ ligne.frequence }}</li>
-                    <li>Durée : {{ ligne.dureeJours }} jour{{ ligne.dureeJours > 1 ? 's' }}</li>
+                    <li>{{ 'Posologie :'|trans }} {{ ligne.posologie }}</li>
+                    <li>{{ 'Fréquence :'|trans }} {{ ligne.frequence }}</li>
+                    <li>{{ 'Durée :'|trans }} {{ ligne.dureeJours }} {{ (ligne.dureeJours > 1 ? 'jours' : 'jour')|trans }}</li>
                 </ul>
             </li>
         {% endfor %}

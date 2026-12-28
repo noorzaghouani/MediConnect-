@@ -1,10 +1,10 @@
 {% extends 'carte.html.twig' %}
 
-{% set titre = 'Bienvenue' %}
-{% set sousTitre = 'Connectez-vous pour accéder à votre espace de consultation' %}
+{% set titre = 'Bienvenue'|trans %}
+{% set sousTitre = 'Connectez-vous pour accéder à votre espace de consultation'|trans %}
 {% set image = 'images/log.png' %}
 
-{% block title %}MediConnect - Connexion{% endblock %}
+{% block title %}MediConnect - {{ 'Connexion'|trans }}{% endblock %}
 
 {% block formulaire %}
     {% if error %}
@@ -16,22 +16,22 @@
 
     <form method="post" action="{{ path('app_login') }}">
         <div class="mb-3">
-            <label for="email" class="form-label">Adresse email</label>
+            <label for="email" class="form-label">{{ 'Adresse email'|trans }}</label>
             <input type="email" id="email" name="email" class="form-control" value="{{ last_username }}"
-                   placeholder="Entrez votre adresse email" autocomplete="username" required autofocus>
+                   placeholder="{{ 'Entrez votre adresse email'|trans }}" autocomplete="username" required autofocus>
         </div>
         <div class="mb-3 position-relative">
-            <label for="password" class="form-label">Mot de passe</label>
+            <label for="password" class="form-label">{{ 'Mot de passe'|trans }}</label>
             <div class="password-input">
                 <input type="password" id="password" name="_password" class="form-control"
                        placeholder="••••••••" autocomplete="current-password" required>
                 {{ include('components/_oeil.html.twig') }}
             </div>
-            <p class="carte-lien m-0 position-absolute top-0 end-0"><a href="{{ path('app_mot_de_passe_oublie') }}">Mot de passe oublié ?</a></p>
+            <p class="carte-lien m-0 position-absolute top-0 end-0"><a href="{{ path('app_mot_de_passe_oublie') }}">{{ 'Mot de passe oublié ?'|trans }}</a></p>
         </div>
         <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
-        <button type="submit" class="btn btn-primary w-100">Se connecter</button>
+        <button type="submit" class="btn btn-primary w-100">{{ 'Se connecter'|trans }}</button>
     </form>
 
-    <p class="carte-lien">Vous n'avez pas de compte ? <a href="{{ path('app_register') }}">S'inscrire</a></p>
+    <p class="carte-lien">{{ "Vous n'avez pas de compte ?"|trans }} <a href="{{ path('app_register') }}">{{ "S'inscrire"|trans }}</a></p>
 {% endblock %}

@@ -1,25 +1,25 @@
 {% extends 'medecin/_espace.html.twig' %}
 
-{% set titre = 'Mes Patients' %}
-{% set sousTitre = 'Gérez vos patients et accédez à leur historique médical.' %}
-{% set retour = {url: path('app_medecin_dashboard'), libelle: 'Accueil', icone: 'home'} %}
+{% set titre = 'Mes Patients'|trans %}
+{% set sousTitre = 'Gérez vos patients et accédez à leur historique médical.'|trans %}
+{% set retour = {url: path('app_medecin_dashboard'), libelle: 'Accueil'|trans, icone: 'home'} %}
 
 {% block contenu %}
     <section class="panel">
         <div class="panel-header">
-            <h2 class="panel-title"><i class="fas fa-users" aria-hidden="true"></i> Patients suivis <span class="badge-count">{{ page.total }}</span></h2>
-            {{ include('components/_recherche.html.twig', {recherche: recherche, exemple: 'Filtrer par nom, email, téléphone...'}, with_context = false) }}
+            <h2 class="panel-title"><i class="fas fa-users" aria-hidden="true"></i> {{ 'Patients suivis'|trans }} <span class="badge-count">{{ page.total }}</span></h2>
+            {{ include('components/_recherche.html.twig', {recherche: recherche, exemple: 'Filtrer par nom, email, téléphone...'|trans}, with_context = false) }}
         </div>
 
         {% embed 'components/_tableau.html.twig' with {
             elements: page.elements,
-            colonnes: ['Patient'],
+            colonnes: ['Patient'|trans],
             recherche: recherche,
             aConsulter: aConsulter,
             vide: {
                 icone: 'users',
-                message: 'Aucun patient pour le moment.',
-                conseil: 'Un patient apparaît ici dès que vous confirmez son premier rendez-vous.',
+                message: 'Aucun patient pour le moment.'|trans,
+                conseil: 'Un patient apparaît ici dès que vous confirmez son premier rendez-vous.'|trans,
             },
         } only %}
             {% block cellules %}
@@ -28,7 +28,7 @@
                         <span class="avatar"><i class="fas fa-user" aria-hidden="true"></i></span>
                         <div>
                             <strong>{{ element.nomListe }}</strong>
-                            <div class="small text-muted"><i class="fas fa-phone-alt" aria-hidden="true"></i> {{ element.telephone ?: 'Non renseigné' }}</div>
+                            <div class="small text-muted"><i class="fas fa-phone-alt" aria-hidden="true"></i> {{ element.telephone ?: 'Non renseigné'|trans }}</div>
                             <div class="small text-muted">{{ element.email }}</div>
                         </div>
                     </div>
@@ -36,11 +36,11 @@
             {% endblock %}
             {% block boutons %}
                 <a href="{{ path('app_dossier_show', {id: element.id}) }}" class="btn btn-warning">
-                    <i class="fas fa-folder-open" aria-hidden="true"></i> Dossier
+                    <i class="fas fa-folder-open" aria-hidden="true"></i> {{ 'Dossier'|trans }}
                 </a>
                 {% if aConsulter[element.id] is defined %}
                     <a href="{{ path('app_consultation_new', {id: aConsulter[element.id].id}) }}" class="btn btn-primary">
-                        <i class="fas fa-stethoscope" aria-hidden="true"></i> Consulter
+                        <i class="fas fa-stethoscope" aria-hidden="true"></i> {{ 'Consulter'|trans }}
                     </a>
                 {% endif %}
             {% endblock %}

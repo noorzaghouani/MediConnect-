@@ -1,27 +1,27 @@
 {% extends 'medecin/_espace.html.twig' %}
 
-{% set titre = 'Mes Ordonnances' %}
+{% set titre = 'Mes Ordonnances'|trans %}
 {% set icone = 'file-prescription' %}
-{% set sousTitre = 'Gérer et consulter les ordonnances prescrites' %}
+{% set sousTitre = 'Gérer et consulter les ordonnances prescrites'|trans %}
 
 {% block actions %}
     <a href="{{ path('app_medecin_ordonnance_new') }}" class="btn btn-primary">
-        <i class="fas fa-plus" aria-hidden="true"></i> Nouvelle Ordonnance
+        <i class="fas fa-plus" aria-hidden="true"></i> {{ 'Nouvelle Ordonnance'|trans }}
     </a>
 {% endblock %}
 
 {% block contenu %}
     <section class="panel">
         <div class="panel-header">
-            <h2 class="panel-title"><i class="fas fa-list" aria-hidden="true"></i> Ordonnances prescrites <span class="badge-count">{{ page.total }}</span></h2>
-            {{ include('components/_recherche.html.twig', {recherche: recherche, exemple: 'Filtrer par nom de patient...'}, with_context = false) }}
+            <h2 class="panel-title"><i class="fas fa-list" aria-hidden="true"></i> {{ 'Ordonnances prescrites'|trans }} <span class="badge-count">{{ page.total }}</span></h2>
+            {{ include('components/_recherche.html.twig', {recherche: recherche, exemple: 'Filtrer par nom de patient...'|trans}, with_context = false) }}
         </div>
 
         {% embed 'components/_tableau.html.twig' with {
             elements: page.elements,
-            colonnes: ['Patient', 'Date de création', 'Aperçu'],
+            colonnes: ['Patient'|trans, 'Date de création'|trans, 'Aperçu'|trans],
             recherche: recherche,
-            vide: {icone: 'file-prescription', message: 'Aucune ordonnance trouvée.'},
+            vide: {icone: 'file-prescription', message: 'Aucune ordonnance trouvée.'|trans},
         } only %}
             {% block cellules %}
                 <td>
@@ -38,10 +38,10 @@
             {% endblock %}
             {% block boutons %}
                 <a href="{{ path('app_medecin_ordonnance_show', {id: element.id}) }}" class="btn btn-primary">
-                    <i class="fas fa-eye" aria-hidden="true"></i> Voir
+                    <i class="fas fa-eye" aria-hidden="true"></i> {{ 'Voir'|trans }}
                 </a>
                 <a href="{{ path('app_medecin_ordonnance_edit', {id: element.id}) }}" class="btn btn-warning">
-                    <i class="fas fa-edit" aria-hidden="true"></i> Modifier
+                    <i class="fas fa-edit" aria-hidden="true"></i> {{ 'Modifier'|trans }}
                 </a>
                 {{ include('medecin/ordonnance/_supprimer.html.twig', {ordonnance: element}, with_context = false) }}
             {% endblock %}

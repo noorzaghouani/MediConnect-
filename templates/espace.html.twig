@@ -26,16 +26,17 @@
                     {% if retour is defined %}
                         <a href="{{ retour.url }}" class="btn btn-danger">
                             <i class="fas fa-{{ retour.icone|default('arrow-left') }}" aria-hidden="true"></i>
-                            {{ retour.libelle|default('Retour') }}
+                            {{ retour.libelle|default('Retour'|trans) }}
                         </a>
                     {% else %}
                         {{ render(controller('App\\Controller\\ProfilController::fenetre')) }}
                     {% endif %}
                 {% endblock %}
+                {{ include('components/_langues.html.twig') }}
                 {{ include('components/_action.html.twig', {
                     url: path('app_logout'),
                     jeton: 'deconnexion',
-                    libelle: 'Déconnexion',
+                    libelle: 'Déconnexion'|trans,
                     icone: 'sign-out-alt',
                     classe: 'btn-danger',
                 }, with_context = false) }}

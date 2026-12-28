@@ -3,10 +3,10 @@
 {% set espace = 'admin' %}
 {% set titre = 'MediConnect Admin' %}
 {% set demandesEnAttente = nombre_demandes_en_attente() %}
-{% set profil = {icone: 'user-shield', nom: app.user.nomComplet, role: 'Administrateur'} %}
+{% set profil = {icone: 'user-shield', nom: app.user.nomComplet, role: 'Administrateur'|trans} %}
 {% set menu = [
-    {route: 'app_admin_dashboard', icone: 'chart-line', libelle: 'Statistiques'},
-    {route: 'app_admin_demandes', icone: 'clipboard-list', libelle: 'Demandes', badge: demandesEnAttente},
-    {route: 'app_admin_medecins', icone: 'user-md', libelle: 'Médecins'},
-    {route: 'app_admin_patients', icone: 'users', libelle: 'Patients'},
+    {route: 'app_admin_dashboard', icone: 'chart-line', libelle: 'Statistiques'|trans},
+    {route: 'app_admin_demandes', icone: 'clipboard-list', libelle: 'Demandes'|trans, badge: demandesEnAttente},
+    {route: 'app_admin_medecins', icone: 'user-md', libelle: 'Médecins'|trans},
+    {route: 'app_admin_patients', icone: 'users', libelle: 'Patients'|trans},
 ] %}

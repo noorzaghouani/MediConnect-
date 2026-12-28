@@ -23,7 +23,7 @@ final readonly class DisponibiliteService
     {
         $demandes = $plage->decouper(Disponibilite::DUREE_MINUTES);
         if ([] === $demandes) {
-            throw new RegleMetierException(\sprintf('Une plage horaire dure au moins %d minutes.', Disponibilite::DUREE_MINUTES));
+            throw new RegleMetierException('Une plage horaire dure au moins %d minutes.', ['%d' => Disponibilite::DUREE_MINUTES]);
         }
 
         $existants = $this->disponibilites->findEntre($medecin, $demandes[0][0], $demandes[array_key_last($demandes)][1]);

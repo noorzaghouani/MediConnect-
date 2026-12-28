@@ -16,7 +16,7 @@ final class AccesTest extends ParcoursTestCase
         'patient' => ['/patient/dashboard', '/patient/rdv', '/patient/mon-dossier-medical', '/patient/ordonnances', '/patient/search-medecin'],
     ];
 
-    private const array PUBLIQUES = ['app_home', 'app_login', 'app_login_code', 'app_logout', 'app_register', 'app_confirmer_adresse', 'app_mot_de_passe_oublie', 'app_nouveau_mot_de_passe', 'app_health'];
+    private const array PUBLIQUES = ['app_home', 'app_login', 'app_login_code', 'app_logout', 'app_register', 'app_confirmer_adresse', 'app_mot_de_passe_oublie', 'app_nouveau_mot_de_passe', 'app_health', 'app_langue'];
 
     protected function setUp(): void
     {

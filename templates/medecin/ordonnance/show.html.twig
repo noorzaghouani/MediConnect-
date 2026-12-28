@@ -1,16 +1,16 @@
 {% extends 'medecin/_espace.html.twig' %}
 
-{% set titre = 'Ordonnance' %}
+{% set titre = 'Ordonnance'|trans %}
 {% set icone = 'file-prescription' %}
 {% set sousTitre = ordonnance.patient.nomListe %}
 {% set retour = {url: path('app_medecin_ordonnances')} %}
 {% set feuilleDeStyle = 'ordonnance' %}
 
-{% block title %}Ordonnance - {{ ordonnance.patient.nom }} - MediConnect{% endblock %}
+{% block title %}{{ 'Ordonnance'|trans }} - {{ ordonnance.patient.nom }} - MediConnect{% endblock %}
 
 {% block actions %}
     <a href="{{ path('app_medecin_ordonnance_edit', {id: ordonnance.id}) }}" class="btn btn-primary">
-        <i class="fas fa-edit" aria-hidden="true"></i> Modifier
+        <i class="fas fa-edit" aria-hidden="true"></i> {{ 'Modifier'|trans }}
     </a>
     {{ parent() }}
 {% endblock %}
@@ -20,7 +20,7 @@
         {{ include('components/_feuille_ordonnance.html.twig') }}
         <div class="panel ordonnance-actions">
             <button type="button" class="btn btn-primary" data-imprimer="ordonnance-{{ ordonnance.id }}">
-                <i class="fas fa-print" aria-hidden="true"></i> Imprimer
+                <i class="fas fa-print" aria-hidden="true"></i> {{ 'Imprimer'|trans }}
             </button>
             {{ include('medecin/ordonnance/_supprimer.html.twig') }}
         </div>

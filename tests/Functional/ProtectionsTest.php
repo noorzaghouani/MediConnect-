@@ -4,6 +4,7 @@ namespace App\Tests\Functional;
 
 use App\Entity\DocumentMedical;
 use App\Entity\Ordonnance;
+use App\Enum\Langue;
 use App\Enum\StatutRendezVous;
 use App\Security\EspacePersonnel;
 use PHPUnit\Framework\Attributes\BackupGlobals;
@@ -50,6 +51,7 @@ final class ProtectionsTest extends ParcoursTestCase
             [$administrateur, "/admin/compte/{$patient->getId()}/desactiver"],
             [$administrateur, "/admin/compte/{$patient->getId()}/reactiver"],
             [$patient, '/logout'],
+            [$patient, '/langue'],
         ];
         $adressesPost = array_filter(
             iterator_to_array(self::service(RouterInterface::class)->getRouteCollection()),
@@ -69,6 +71,7 @@ final class ProtectionsTest extends ParcoursTestCase
         self::assertSame(1, self::compter(DocumentMedical::class));
         self::assertFalse(self::relire($candidat)->isEstVerifie());
         self::assertTrue(self::relire($patient)->isActif());
+        self::assertSame(Langue::Francais, self::relire($patient)->getLangue());
     }
 
     public function testUnFormulaireAvecUnFauxJetonEstRefuse(): void
@@ -183,7 +186,7 @@ final class ProtectionsTest extends ParcoursTestCase
     #[TestDox('La page d’erreur s’affiche sans compte ni base de données')]
     public function testPageDErreur(): void
     {
-        foreach ([403 => 'Accès refusé', 404 => 'Page introuvable', 500 => 'Une erreur est survenue'] as $code => $titre) {
+        foreach ([403 => 'Access denied', 404 => 'Page not found', 500 => 'Something went wrong'] as $code => $titre) {
             $page = self::service(Environment::class)->render('@Twig/Exception/error.html.twig', ['status_code' => $code]);
             self::assertStringContainsString("<h1>$titre</h1>", $page);
         }

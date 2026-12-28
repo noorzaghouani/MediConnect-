@@ -10,7 +10,7 @@
         <div class="profil-role">{{ profil.role }}</div>
     </div>
 
-    <nav aria-label="Menu principal">
+    <nav aria-label="{{ 'Menu principal'|trans }}">
         <ul class="nav-menu">
             {% for entree in menu %}
                 {% set active = app.current_route starts with entree.prefixe|default(entree.route) %}

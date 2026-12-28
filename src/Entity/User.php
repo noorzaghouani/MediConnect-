@@ -3,6 +3,7 @@
 namespace App\Entity;
 
 use App\Enum\Genre;
+use App\Enum\Langue;
 use App\Repository\UserRepository;
 use App\Validator\TelephoneTunisien;
 use Doctrine\DBAL\Types\Types;
@@ -85,6 +86,9 @@ abstract class User implements UserInterface, PasswordAuthenticatedUserInterface
 
     #[ORM\Column(options: ['default' => true])]
     private bool $adresseConfirmee = true;
+
+    #[ORM\Column(length: 2, enumType: Langue::class, options: ['default' => 'en'])]
+    private Langue $langue = Langue::Anglais;
 
     #[ORM\Column]
     private \DateTimeImmutable $createdAt;
@@ -271,5 +275,17 @@ abstract class User implements UserInterface, PasswordAuthenticatedUserInterface
     private static function empreinteDeSession(?string $password): string
     {
         return hash('crc32c', (string) $password);
+    }
+
+    public function getLangue(): Langue
+    {
+        return $this->langue;
+    }
+
+    public function setLangue(Langue $langue): static
+    {
+        $this->langue = $langue;
+
+        return $this;
     }
 }

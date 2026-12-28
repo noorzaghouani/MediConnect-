@@ -2,6 +2,7 @@
 
 namespace App\Service;
 
+use Symfony\Component\Translation\TranslatableMessage;
 use App\Entity\Medecin;
 use App\Entity\Patient;
 use App\Entity\RendezVous;
@@ -48,17 +49,17 @@ final readonly class NotificationService
     {
         return $this->courrier->envoyer($medecin->getUserIdentifier(), 'Votre compte médecin est validé', 'compte_valide', [
             'lien' => $this->liens->vers('app_login'),
-        ]);
+        ], $medecin->getLangue());
     }
 
     private function prevenirLePatient(RendezVous $rendezVous, string $objet, string $texte, string $suite): bool
     {
         return $this->courrier->envoyer($rendezVous->getPatient()->getUserIdentifier(), $objet, 'rendez_vous', [
-            'texte' => \sprintf($texte, $rendezVous->getMedecin()->getTitre()),
+            'texte' => new TranslatableMessage($texte, ['%s' => $rendezVous->getMedecin()->getTitre()]),
             'date' => $rendezVous->getDateHeure(),
             'suite' => $suite,
             'lien' => $this->liens->vers('app_patient_dashboard'),
-        ]);
+        ], $rendezVous->getPatient()->getLangue());
     }
 
     private function prevenirLeMedecin(RendezVous $rendezVous, string $objet, string $texte, string $suite, array $dates = []): bool
@@ -68,11 +69,11 @@ final readonly class NotificationService
         }
 
         return $this->courrier->envoyer($rendezVous->getMedecin()->getUserIdentifier(), $objet, 'rendez_vous', $dates + [
-            'texte' => \sprintf($texte, self::initiales($rendezVous->getPatient())),
+            'texte' => new TranslatableMessage($texte, ['%s' => self::initiales($rendezVous->getPatient())]),
             'date' => $rendezVous->getDateHeure(),
             'suite' => $suite,
             'lien' => $this->liens->vers('app_medecin_dashboard'),
-        ]);
+        ], $rendezVous->getMedecin()->getLangue());
     }
 
     private static function initiales(Patient $patient): string

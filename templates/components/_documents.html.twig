@@ -1,11 +1,11 @@
 <section class="panel">
     <div class="panel-header">
-        <h2 class="panel-title"><i class="fas fa-file-medical" aria-hidden="true"></i> Documents</h2>
-        <span class="badge-count">{{ dossier.documents|length }} document(s)</span>
+        <h2 class="panel-title"><i class="fas fa-file-medical" aria-hidden="true"></i> {{ 'Documents'|trans }}</h2>
+        <span class="badge-count">{{ dossier.documents|length }} {{ 'document(s)'|trans }}</span>
     </div>
 
     {% if formulaire and dossier.estPlein %}
-        <p class="text-muted">Votre dossier est plein : supprimez un document pour en ajouter un autre.</p>
+        <p class="text-muted">{{ 'Votre dossier est plein : supprimez un document pour en ajouter un autre.'|trans }}</p>
     {% elseif formulaire %}
         {{ form_start(formulaire) }}
             {{ form_errors(formulaire) }}
@@ -13,7 +13,7 @@
                 {{ form_row(formulaire.titre, {icone: 'tag'}) }}
                 {{ form_row(formulaire.fichier, {icone: 'paperclip'}) }}
                 <div class="mb-3">
-                    <button type="submit" class="btn btn-primary"><i class="fas fa-plus" aria-hidden="true"></i> Ajouter</button>
+                    <button type="submit" class="btn btn-primary"><i class="fas fa-plus" aria-hidden="true"></i> {{ 'Ajouter'|trans }}</button>
                 </div>
             </div>
         {{ form_end(formulaire) }}
@@ -25,21 +25,21 @@
                 <span class="avatar"><i class="fas fa-file-medical" aria-hidden="true"></i></span>
                 <div>
                     <h3>{{ document.titre }}</h3>
-                    <p><i class="fas fa-calendar" aria-hidden="true"></i> Ajouté le {{ document.ajouteLe|date('d/m/Y') }}</p>
+                    <p><i class="fas fa-calendar" aria-hidden="true"></i> {{ 'Ajouté le'|trans }} {{ document.ajouteLe|date('d/m/Y') }}</p>
                 </div>
             </div>
             <div class="appointment-actions">
-                <a href="{{ path(formulaire ? 'app_patient_document' : 'app_medecin_document', {id: document.id}) }}" class="btn btn-primary btn-icone" title="Télécharger">
-                    <i class="fas fa-download" aria-hidden="true"></i> Télécharger
+                <a href="{{ path(formulaire ? 'app_patient_document' : 'app_medecin_document', {id: document.id}) }}" class="btn btn-primary btn-icone" title="{{ 'Télécharger'|trans }}">
+                    <i class="fas fa-download" aria-hidden="true"></i> {{ 'Télécharger'|trans }}
                 </a>
                 {% if formulaire %}
                     {{ include('components/_action.html.twig', {
                         url: path('app_patient_supprimer_document', {id: document.id}),
                         jeton: 'supprimer_document',
-                        libelle: 'Supprimer',
+                        libelle: 'Supprimer'|trans,
                         icone: 'trash',
                         classe: 'btn-danger btn-icone',
-                        confirmation: 'Supprimer définitivement « ' ~ document.titre ~ ' » ?',
+                        confirmation: 'Supprimer définitivement « %s » ?'|trans({'%s': document.titre}),
                     }, with_context = false) }}
                 {% endif %}
             </div>
@@ -47,7 +47,7 @@
     {% else %}
         {{ include('components/_vide.html.twig', {
             icone: 'file-medical',
-            message: formulaire ? 'Ajoutez vos analyses et vos radios : vos médecins les verront dans votre dossier.' : "Ce patient n'a pas encore ajouté de document.",
+            message: formulaire ? 'Ajoutez vos analyses et vos radios : vos médecins les verront dans votre dossier.'|trans : "Ce patient n'a pas encore ajouté de document."|trans,
         }, with_context = false) }}
     {% endfor %}
 </section>

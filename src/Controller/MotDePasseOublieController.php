@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use Symfony\Component\Translation\TranslatableMessage;
 use App\Form\MotDePasseOublieType;
 use App\Form\NouveauMotDePasseType;
 use App\Security\LienParEmail;
@@ -33,7 +34,7 @@ class MotDePasseOublieController extends AbstractController
         if ($formulaire->isSubmitted() && $formulaire->isValid()) {
             $adresse = $formulaire->get('email')->getData();
             $this->motsDePasse->envoyerLeLien($adresse)
-                ? $this->addFlash('success', \sprintf("Un email vient de partir vers %s. Suivez ce qu'il indique pour choisir un nouveau mot de passe.", $adresse))
+                ? $this->addFlash('success', new TranslatableMessage("Un email vient de partir vers %s. Suivez ce qu'il indique pour choisir un nouveau mot de passe.", ['%s' => $adresse]))
                 : $this->addFlash('error', "L'email n'a pas pu partir. Réessayez dans quelques minutes.");
 
             return $this->redirectToRoute('app_login');
