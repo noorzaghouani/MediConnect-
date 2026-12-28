@@ -24,6 +24,7 @@ pipeline {
 
     environment {
         DOMAINE      = 'mediconnect.com'
+        REGISTRE     = 'ghcr.io/noorzaghouani/mediconnect'
         GITLEAKS_IMG = 'zricethezav/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f'
         SEMGREP_IMG  = 'semgrep/semgrep:1.182.0@sha256:4a34048c04fef049f71665047f074cffb00cc3d89482f965a5cd151d589237af'
         TRIVY_IMG    = 'aquasec/trivy:0.76.1@sha256:790fd66d1697395d8693d1acaa1ea702406a20f109b6fc7bac8db623eca6c06c'
@@ -146,10 +147,22 @@ pipeline {
 
         stage('deploy') {
             steps {
+                withCredentials([usernamePassword(credentialsId: 'ghcr', usernameVariable: 'GHCR_USER', passwordVariable: 'GHCR_TOKEN')]) {
+                    sh '''#!/bin/bash -e
+                        set -o pipefail
+                        export DOCKER_CONFIG="$(mktemp -d)"
+                        trap 'rm -rf "${DOCKER_CONFIG:?}"' EXIT
+                        echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USER" --password-stdin
+                        docker tag "mediconnect:$GIT_COMMIT" "$REGISTRE:$GIT_COMMIT"
+                        docker push "$REGISTRE:$GIT_COMMIT" 2>&1 | tee var/rapports/deploy.txt
+                        docker rmi "$REGISTRE:$GIT_COMMIT"
+                        docker pull "$REGISTRE:$GIT_COMMIT" 2>&1 | tee -a var/rapports/deploy.txt
+                    '''
+                }
                 sh '''#!/bin/bash -ex
                     set -o pipefail
                     bash docker/scripts/cd-backup-prod.sh > var/sauvegarde
-                    bash docker/scripts/cd-prod-deploy.sh "mediconnect:$GIT_COMMIT" "$(cat var/sauvegarde)" 2>&1 | tee var/rapports/deploy.txt
+                    bash docker/scripts/cd-prod-deploy.sh "$REGISTRE:$GIT_COMMIT" "$(cat var/sauvegarde)" 2>&1 | tee -a var/rapports/deploy.txt
                 '''
             }
             post {
