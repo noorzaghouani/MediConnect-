@@ -21,6 +21,9 @@ security:
             logout:
                 path: app_logout
                 clear_site_data: ['cache']
+                enable_csrf: true
+                csrf_parameter: _token
+                csrf_token_id: deconnexion
 
     access_control:
         - { path: ^/admin, roles: ROLE_ADMIN }

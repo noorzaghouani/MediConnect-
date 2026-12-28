@@ -11,6 +11,14 @@ framework:
         cookie_secure: auto
         cookie_samesite: lax
         cookie_httponly: true
+        gc_maxlifetime: 1800
+
+when@prod:
+    framework:
+        session:
+            name: __Host-mediconnect
+            cookie_secure: true
+            cookie_path: /
 
 when@test:
     framework:
